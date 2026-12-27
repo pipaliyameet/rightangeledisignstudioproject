@@ -140,82 +140,107 @@ export async function checkGoogleDriveHealth(): Promise<{
   clientEmail: string | null;
   canEdit: boolean;
   storageQuota?: DriveStorageQuota | null;
+  needsOAuthReconnect?: boolean;
   error?: string;
 }> {
   const rootFolderId = env.GOOGLE_DRIVE_ROOT_FOLDER_ID;
   const clientEmail = env.GOOGLE_CLIENT_EMAIL || null;
-  const drive = getGoogleDriveClient();
+  const clients = getAvailableDriveClients();
 
-  if (!drive) {
+  if (clients.length === 0) {
     return {
       isConfigured: false,
       rootFolderId,
       clientEmail,
       canEdit: false,
       storageQuota: null,
+      needsOAuthReconnect: true,
       error: "Google Drive credentials (OAuth 2.0 or Service Account) are missing in environment.",
     };
   }
 
-  const [folderRes, aboutRes] = await Promise.allSettled([
-    drive.files.get({
-      fileId: rootFolderId,
-      fields: "id, name, mimeType, capabilities",
-      supportsAllDrives: true,
-    }),
-    drive.about.get({
-      fields: "storageQuota, user(displayName, emailAddress)",
-    }),
-  ]);
+  let lastError: string | undefined;
+  let lastQuota: DriveStorageQuota | null = null;
+  let needsOAuthReconnect = !clients.some((c) => c.name === "OAuth 2.0 User Account");
 
-  let storageQuota: DriveStorageQuota | null = null;
-  if (aboutRes.status === "fulfilled") {
-    const q = aboutRes.value.data.storageQuota;
-    if (q) {
-      const limitBytes = q.limit ? Number(q.limit) : null;
-      const usageBytes = Number(q.usage || 0);
-      const usageInDriveBytes = Number(q.usageInDrive || 0);
-      const usageInDriveTrashBytes = Number(q.usageInDriveTrash || 0);
-      const isUnlimited = !limitBytes || limitBytes <= 0;
-      const freeBytes = !isUnlimited && limitBytes !== null ? Math.max(0, limitBytes - usageBytes) : null;
-      const usedPercent =
-        !isUnlimited && limitBytes ? Math.min(100, Math.round((usageBytes / limitBytes) * 1000) / 10) : null;
+  for (const { name, client: drive } of clients) {
+    const [folderRes, aboutRes] = await Promise.allSettled([
+      drive.files.get({
+        fileId: rootFolderId,
+        fields: "id, name, mimeType, capabilities",
+        supportsAllDrives: true,
+      }),
+      drive.about.get({
+        fields: "storageQuota, user(displayName, emailAddress)",
+      }),
+    ]);
 
-      storageQuota = {
-        limitBytes,
-        usageBytes,
-        usageInDriveBytes,
-        usageInDriveTrashBytes,
-        freeBytes,
-        usedPercent,
-        isUnlimited,
-        accountEmail: aboutRes.value.data.user?.emailAddress || null,
+    let storageQuota: DriveStorageQuota | null = null;
+    if (aboutRes.status === "fulfilled") {
+      const q = aboutRes.value.data.storageQuota;
+      const accountEmail = aboutRes.value.data.user?.emailAddress || null;
+      const isServiceAccount =
+        name === "Service Account" || Boolean(accountEmail?.endsWith(".gserviceaccount.com"));
+
+      // Service accounts report 0/0 quota; only use real user quota for the storage bar
+      if (q && !isServiceAccount) {
+        const limitBytes = q.limit ? Number(q.limit) : null;
+        const usageBytes = Number(q.usage || 0);
+        const usageInDriveBytes = Number(q.usageInDrive || 0);
+        const usageInDriveTrashBytes = Number(q.usageInDriveTrash || 0);
+        const isUnlimited = !limitBytes || limitBytes <= 0;
+        const freeBytes = !isUnlimited && limitBytes !== null ? Math.max(0, limitBytes - usageBytes) : null;
+        const usedPercent =
+          !isUnlimited && limitBytes ? Math.min(100, Math.round((usageBytes / limitBytes) * 1000) / 10) : null;
+
+        storageQuota = {
+          limitBytes,
+          usageBytes,
+          usageInDriveBytes,
+          usageInDriveTrashBytes,
+          freeBytes,
+          usedPercent,
+          isUnlimited,
+          accountEmail,
+        };
+        lastQuota = storageQuota;
+      }
+    } else if (name === "OAuth 2.0 User Account") {
+      needsOAuthReconnect = true;
+    }
+
+    if (folderRes.status === "fulfilled") {
+      const canEdit = folderRes.value.data.capabilities?.canAddChildren ?? false;
+      return {
+        isConfigured: true,
+        rootFolderId,
+        clientEmail,
+        canEdit,
+        storageQuota: storageQuota || lastQuota,
+        needsOAuthReconnect,
       };
     }
+
+    if (name === "OAuth 2.0 User Account") {
+      needsOAuthReconnect = true;
+    }
+
+    const err: any = folderRes.reason;
+    const errMsg = err?.message || String(err);
+    lastError =
+      errMsg.includes("insufficientParentPermissions") || errMsg.includes("403")
+        ? `Google account needs 'Editor' permission on Google Drive folder ${rootFolderId}.`
+        : `Google Drive folder access note: ${errMsg}`;
   }
 
-  if (folderRes.status === "fulfilled") {
-    const canEdit = folderRes.value.data.capabilities?.canAddChildren ?? false;
-    return {
-      isConfigured: true,
-      rootFolderId,
-      clientEmail,
-      canEdit,
-      storageQuota,
-    };
-  }
-
-  const err: any = folderRes.reason;
-  const errMsg = err?.message || String(err);
   return {
     isConfigured: true,
     rootFolderId,
     clientEmail,
     canEdit: false,
-    storageQuota,
-    error: errMsg.includes("insufficientParentPermissions") || errMsg.includes("403")
-      ? `Google account needs 'Editor' permission on Google Drive folder ${rootFolderId}.`
-      : `Google Drive folder access note: ${errMsg}`,
+    storageQuota: lastQuota,
+    needsOAuthReconnect,
+    error: lastError,
   };
 }
 

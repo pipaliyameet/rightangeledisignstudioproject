@@ -254,37 +254,39 @@ function QuotationsPage() {
             </div>
 
             {/* Itemized BOQ Table */}
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-[10px] uppercase text-muted-foreground">
-                  <th className="py-2.5 px-3">Item Specification</th>
-                  <th className="py-2.5 px-3">Room</th>
-                  <th className="py-2.5 px-3 text-right">Qty</th>
-                  <th className="py-2.5 px-3 text-right">Rate</th>
-                  <th className="py-2.5 px-3 text-right">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border font-mono">
-                {(previewQuotation.items || previewQuotation.line_items || []).map((item: any, idx: number) => (
-                  <tr key={item.id || idx}>
-                    <td className="py-2.5 px-3 font-sans">
-                      <p className="font-medium text-foreground">{item.category}</p>
-                      <p className="text-[11px] text-muted-foreground">{item.description}</p>
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground font-sans">{item.room || "General"}</td>
-                    <td className="py-2.5 px-3 text-right text-muted-foreground">
-                      {item.quantity} {item.unit || "nos"}
-                    </td>
-                    <td className="py-2.5 px-3 text-right text-muted-foreground">
-                      {inr(item.rate)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-medium text-foreground">
-                      {inr(item.total ?? item.amount ?? (item.rate * item.quantity))}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-muted/40 text-[10px] uppercase text-muted-foreground">
+                    <th className="py-2.5 px-3">Item Specification</th>
+                    <th className="py-2.5 px-3">Room</th>
+                    <th className="py-2.5 px-3 text-right">Qty</th>
+                    <th className="py-2.5 px-3 text-right">Rate</th>
+                    <th className="py-2.5 px-3 text-right">Amount</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border font-mono">
+                  {(previewQuotation.items || previewQuotation.line_items || []).map((item: any, idx: number) => (
+                    <tr key={item.id || idx}>
+                      <td className="py-2.5 px-3 font-sans">
+                        <p className="font-medium text-foreground">{item.category}</p>
+                        <p className="text-[11px] text-muted-foreground">{item.description}</p>
+                      </td>
+                      <td className="py-2.5 px-3 text-muted-foreground font-sans">{item.room || "General"}</td>
+                      <td className="py-2.5 px-3 text-right text-muted-foreground">
+                        {item.quantity} {item.unit || "nos"}
+                      </td>
+                      <td className="py-2.5 px-3 text-right text-muted-foreground">
+                        {inr(item.rate)}
+                      </td>
+                      <td className="py-2.5 px-3 text-right font-medium text-foreground">
+                        {inr(item.total ?? item.amount ?? (item.rate * item.quantity))}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             {/* Cost Summary */}
             <div className="flex justify-end border-t border-border pt-4">

@@ -35,6 +35,15 @@ export interface SessionDoc {
   lastVerifiedAt?: Date | null;
 }
 
+export interface AdminAllowedEmailDoc {
+  _id?: ObjectId | string;
+  email: string;
+  status: "active";
+  createdBy: ObjectId | string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface ClientDoc {
   _id?: ObjectId | string;
   name: string;

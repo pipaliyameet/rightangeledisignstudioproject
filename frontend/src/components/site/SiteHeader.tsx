@@ -3,9 +3,9 @@ import { useEffect, useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   X,
+  Menu,
   MapPin,
   Heart,
-  ShoppingBag,
   LogIn,
   LogOut,
   User,
@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { STUDIO_DETAILS } from "@/lib/public.functions";
 import { useSession } from "@/hooks/useSession";
 import { useFavorites } from "@/hooks/useFavorites";
+import { favoriteService } from "@/services/favorite.service";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { logoutUser } from "@/lib/session.functions";
 import { api } from "@/services/api";
@@ -118,7 +119,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       // ignore network error cleanly
     }
     api.clearToken();
+    favoriteService.clearLocalFavorites();
     queryClient.setQueryData(["session"], null);
+    queryClient.removeQueries({ queryKey: ["favorites"] });
     setShowLogoutConfirm(false);
     setOpen(false);
     toast.success("Logged out successfully");
@@ -155,7 +158,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-white border-b border-stone-200/90 shadow-xs transition-all">
+    <header className="fixed inset-x-0 top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-border shadow-xs transition-colors">
       {/* =======================================================================
           DESKTOP HEADER (Logo + Tabs + Search + Location + Icons)
           ======================================================================= */}
@@ -168,7 +171,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             onClick={() => setOpen(false)}
             className="group flex items-center transition-opacity hover:opacity-90 shrink-0"
           >
-            <BrandLogo variant="horizontal" theme="dark" size="sm" />
+            <BrandLogo variant="horizontal" theme="auto" size="sm" />
           </Link>
 
           {/* Primary Category Links next to Logo (EXACT City Blueprint font, Made Deep Dark & Thick) */}
@@ -179,10 +182,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 "relative py-1 transition-colors whitespace-nowrap",
                 currentPath.startsWith("/gallery")
                   ? "text-accent font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
-                  : "text-black hover:text-accent font-bold"
+                  : "text-foreground hover:text-accent font-bold"
               )}
               style={{
-                WebkitTextStroke: "0.55px currentColor",
+                WebkitTextStroke: "0.45px currentColor",
               }}
             >
               Gallery
@@ -194,10 +197,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 "relative py-1 transition-colors whitespace-nowrap",
                 currentPath.startsWith("/services")
                   ? "text-accent font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
-                  : "text-black hover:text-accent font-bold"
+                  : "text-foreground hover:text-accent font-bold"
               )}
               style={{
-                WebkitTextStroke: "0.55px currentColor",
+                WebkitTextStroke: "0.45px currentColor",
               }}
             >
               Interiors
@@ -209,10 +212,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 "relative py-1 transition-colors whitespace-nowrap",
                 currentPath.startsWith("/contact")
                   ? "text-accent font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
-                  : "text-black hover:text-accent font-bold"
+                  : "text-foreground hover:text-accent font-bold"
               )}
               style={{
-                WebkitTextStroke: "0.55px currentColor",
+                WebkitTextStroke: "0.45px currentColor",
               }}
             >
               Find a Studio
@@ -222,28 +225,28 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
         {/* Center / Right: Location + Icons */}
         <div className="flex items-center gap-3 sm:gap-4 lg:gap-6 flex-1 justify-end">
-          {/* Location Selector (Livspace Style: Pin + City & Pincode with Bold Dark Text) */}
+          {/* Location Selector (Pin + City & Pincode) */}
           <div ref={locationRef} className="relative">
             <button
               type="button"
               onClick={() => setLocationOpen((v) => !v)}
-              className="flex items-center gap-2 p-1.5 rounded-md hover:bg-stone-100 transition-colors text-left cursor-pointer group"
+              className="flex items-center gap-2 p-1.5 rounded-md hover:bg-surface-secondary transition-colors text-left cursor-pointer group"
               aria-label="Select Studio Location"
             >
-              <MapPin className="size-4.5 text-stone-900 shrink-0 stroke-[2.3] group-hover:text-accent transition-colors" />
+              <MapPin className="size-4.5 text-foreground shrink-0 stroke-[2.3] group-hover:text-accent transition-colors" />
               <div className="flex flex-col leading-tight font-sans">
-                <div className="flex items-center gap-1 text-xs font-bold text-stone-950">
+                <div className="flex items-center gap-1 text-xs font-bold text-foreground">
                   <span>{selectedCity.name}</span>
-                  <ChevronDown className="size-3.5 text-stone-900 stroke-[2.5]" />
+                  <ChevronDown className="size-3.5 text-text-secondary stroke-[2.5]" />
                 </div>
-                <span className="text-[10px] text-stone-600 font-mono font-bold">{selectedCity.pincode}</span>
+                <span className="text-[10px] text-text-muted font-mono font-bold">{selectedCity.pincode}</span>
               </div>
             </button>
 
             {/* City Dropdown Menu */}
             {locationOpen && (
-              <div className="absolute right-0 top-full mt-2 w-72 rounded-lg border border-stone-200 bg-white p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
-                <p className="px-2.5 py-1 text-[10px] font-mono tracking-widest text-stone-500 uppercase border-b border-stone-100 font-bold">
+              <div className="absolute right-0 top-full mt-2 w-72 rounded-lg border border-border bg-surface-elevated p-2 shadow-xl z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                <p className="px-2.5 py-1 text-[10px] font-mono tracking-widest text-text-muted uppercase border-b border-divider font-bold">
                   Select Studio Location
                 </p>
                 <div className="mt-1 space-y-1">
@@ -260,18 +263,18 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                         className={cn(
                           "w-full flex items-start justify-between p-2 text-xs rounded-md text-left transition-colors cursor-pointer font-sans",
                           isSelected
-                            ? "bg-accent/10 text-accent font-bold"
-                            : "text-stone-900 font-semibold hover:bg-stone-50"
+                            ? "bg-accent/12 text-accent font-bold"
+                            : "text-foreground font-semibold hover:bg-surface-secondary"
                         )}
                       >
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-1.5">
                             <p className="font-bold text-foreground">{loc.name}</p>
-                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 font-medium">
+                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-surface-secondary text-text-secondary font-medium">
                               {loc.tag}
                             </span>
                           </div>
-                          <p className="text-[10px] text-stone-500 font-medium leading-tight">{loc.address}</p>
+                          <p className="text-[10px] text-text-muted font-medium leading-tight">{loc.address}</p>
                           <div className="flex items-center justify-between pt-0.5">
                             <p className="text-[10px] text-accent font-mono font-bold">📞 {sitePhone}</p>
                             {loc.mapsUrl && (
@@ -280,7 +283,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="text-[10px] text-stone-700 hover:text-accent font-semibold underline underline-offset-2 flex items-center gap-0.5 ml-2"
+                                className="text-[10px] text-text-secondary hover:text-accent font-semibold underline underline-offset-2 flex items-center gap-0.5 ml-2"
                               >
                                 Map ↗
                               </a>
@@ -296,19 +299,19 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </div>
 
-          {/* Action Icons (Wishlist, Consultation Quote / Cart, User Profile) with Bold Strokes */}
+          {/* Action Icons (Wishlist, User Profile) */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Wishlist / Inspirations */}
             <Link
               to="/profile"
               aria-label="Saved Inspirations"
               title={`Saved Inspirations (${favoritesCount})`}
-              className="relative size-9 rounded-full flex items-center justify-center text-stone-900 hover:text-accent hover:bg-stone-100 transition-colors cursor-pointer"
+              className="relative size-9 rounded-full flex items-center justify-center text-foreground hover:text-accent hover:bg-surface-secondary transition-colors cursor-pointer"
             >
               <Heart
                 className={cn(
                   "size-5 stroke-[2.2]",
-                  favoritesCount > 0 ? "fill-red-500 text-red-500" : ""
+                  favoritesCount > 0 ? "fill-destructive text-destructive" : ""
                 )}
               />
               {favoritesCount > 0 && (
@@ -316,17 +319,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   {favoritesCount}
                 </span>
               )}
-            </Link>
-
-            {/* Project Quote / Cart */}
-            <Link
-              to="/contact"
-              hash="consultation"
-              aria-label="Project Inquiry & Free Quote"
-              title="Get Free Quote"
-              className="size-9 rounded-full flex items-center justify-center text-stone-900 hover:text-accent hover:bg-stone-100 transition-colors cursor-pointer"
-            >
-              <ShoppingBag className="size-5 stroke-[2.2]" />
             </Link>
 
             {/* Login / Authenticated Profile Menu */}
@@ -337,34 +329,34 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                     type="button"
                     aria-label={authLabel}
                     title={authLabel}
-                    className="h-9 pl-1 pr-2.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-stone-900 hover:bg-stone-100 hover:text-accent transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                    className="h-9 pl-1 pr-2.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-foreground hover:bg-surface-secondary hover:text-accent transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <UserAvatar
                       avatarUrl={session?.avatarUrl || (session as any)?.picture}
                       name={session?.fullName || session?.email || "User"}
                       initials={userInitials}
-                      className="size-7 border border-stone-200 bg-stone-100 text-stone-800 text-[11px] font-semibold"
+                      className="size-7 border border-border bg-surface-secondary text-foreground text-[11px] font-semibold"
                     />
                     <span className="max-w-[96px] truncate">
                       {session?.fullName?.split(/\s+/)[0] || "Profile"}
                     </span>
-                    <ChevronDown className="size-3.5 text-stone-500 shrink-0" />
+                    <ChevronDown className="size-3.5 text-text-muted shrink-0" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 bg-white border border-stone-200 shadow-xl z-50">
+                <DropdownMenuContent align="end" className="w-56 bg-surface-elevated border border-border shadow-xl z-50">
                   <DropdownMenuLabel className="font-normal py-2">
-                    <p className="text-xs font-semibold text-stone-950 truncate">
+                    <p className="text-xs font-semibold text-foreground truncate">
                       {session?.fullName || "Signed In"}
                     </p>
                     {session?.email && (
-                      <p className="text-[11px] text-stone-500 truncate">{session.email}</p>
+                      <p className="text-[11px] text-text-muted truncate">{session.email}</p>
                     )}
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link
                       to="/profile"
-                      className="gap-2 cursor-pointer text-xs font-medium text-stone-900 hover:bg-stone-100 focus:bg-stone-100 focus:text-stone-950"
+                      className="gap-2 cursor-pointer text-xs font-medium text-foreground hover:bg-surface-secondary focus:bg-surface-secondary focus:text-foreground"
                     >
                       <User className="size-3.5 text-accent" />
                       <span>My Profile</span>
@@ -374,7 +366,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                     <DropdownMenuItem asChild>
                       <Link
                         to="/studio/website"
-                        className="gap-2 cursor-pointer text-xs font-medium text-stone-900 hover:bg-stone-100 focus:bg-stone-100 focus:text-stone-950"
+                        className="gap-2 cursor-pointer text-xs font-medium text-foreground hover:bg-surface-secondary focus:bg-surface-secondary focus:text-foreground"
                       >
                         <LayoutDashboard className="size-3.5 text-accent" />
                         <span>Studio Admin Panel</span>
@@ -384,7 +376,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={handleLogout}
-                    className="gap-2 cursor-pointer text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700"
+                    className="gap-2 cursor-pointer text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive"
                   >
                     <LogOut className="size-3.5" />
                     <span>Logout</span>
@@ -396,7 +388,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 to={authTarget}
                 aria-label={authLabel}
                 title={authLabel}
-                className="h-9 px-3.5 rounded-md inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide bg-stone-950 text-white hover:bg-accent hover:text-white transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                className="h-9 px-4 rounded-full inline-flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] leading-none bg-accent text-accent-foreground hover:bg-accent-hover active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shrink-0 shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <LogIn className="size-3.5 shrink-0" />
                 <span>Login</span>
@@ -407,32 +399,49 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
 
       {/* =======================================================================
-          MOBILE HEADER ROW (Logo | Heart+User)
+          MOBILE HEADER ROW (Menu + Logo | Theme + Heart + User)
           ======================================================================= */}
-      <div className="flex lg:hidden h-[54px] w-full items-center justify-between px-3 sm:px-4">
-        {/* Left: Brand Logo */}
-        <Link
-          to="/"
-          aria-label="Right Angle Design Studio — Home"
-          onClick={() => {
-            setOpen(false);
-          }}
-          className="flex items-center justify-center shrink-0"
-        >
-          <BrandLogo variant="horizontal" theme="dark" size="xs" />
-        </Link>
+      <div className="flex lg:hidden h-[54px] w-full items-center justify-between gap-1.5 px-2.5 sm:px-4">
+        {/* Left: Menu Button + Brand Logo */}
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={open}
+            className="flex size-10 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-surface-secondary hover:text-accent transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
 
-        {/* Right: Wishlist (Heart), Profile (User) */}
-        <div className="flex items-center gap-0.5 sm:gap-1">
+          <Link
+            to="/"
+            aria-label="Right Angle Design Studio — Home"
+            onClick={() => {
+              setOpen(false);
+            }}
+            className="flex items-center justify-start min-w-0 shrink"
+          >
+            <BrandLogo
+              variant="horizontal"
+              theme="auto"
+              size="xs"
+              className="max-[374px]:gap-1.5 [&_span]:max-[374px]:text-[10px] [&_span]:max-[374px]:tracking-[0.06em]"
+            />
+          </Link>
+        </div>
+
+        {/* Right: Wishlist (Heart), Profile / Login */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <Link
             to="/profile"
             aria-label="Saved Inspirations"
-            className="relative p-1.5 text-stone-900 hover:text-accent transition-colors"
+            className="relative flex size-9 items-center justify-center rounded-full text-foreground hover:text-accent hover:bg-surface-secondary transition-colors"
           >
             <Heart
               className={cn(
-                "size-5 stroke-[2.2]",
-                favoritesCount > 0 ? "fill-red-500 text-red-500" : ""
+                "size-4.5 stroke-[2.2]",
+                favoritesCount > 0 ? "fill-destructive text-destructive" : ""
               )}
             />
             {favoritesCount > 0 && (
@@ -447,30 +456,30 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <button
                   type="button"
                   aria-label={authLabel}
-                  className="ml-0.5 size-8 rounded-full inline-flex items-center justify-center hover:bg-stone-100 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                  className="size-9 rounded-full inline-flex items-center justify-center hover:bg-surface-secondary transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <UserAvatar
                     avatarUrl={session?.avatarUrl || (session as any)?.picture}
                     name={session?.fullName || session?.email || "User"}
                     initials={userInitials}
-                    className="size-7 border border-stone-200 bg-stone-100 text-stone-800 text-[10px] font-semibold"
+                    className="size-7 border border-border bg-surface-secondary text-foreground text-[10px] font-semibold"
                   />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52 bg-white border border-stone-200 shadow-xl z-50">
+              <DropdownMenuContent align="end" className="w-52 bg-surface-elevated border border-border shadow-xl z-50">
                 <DropdownMenuLabel className="font-normal py-2">
-                  <p className="text-xs font-semibold text-stone-950 truncate">
+                  <p className="text-xs font-semibold text-foreground truncate">
                     {session?.fullName || "Signed In"}
                   </p>
                   {session?.email && (
-                    <p className="text-[11px] text-stone-500 truncate">{session.email}</p>
+                    <p className="text-[11px] text-text-muted truncate">{session.email}</p>
                   )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link
                     to="/profile"
-                    className="gap-2 cursor-pointer text-xs font-medium text-stone-900 hover:bg-stone-100 focus:bg-stone-100 focus:text-stone-950"
+                    className="gap-2 cursor-pointer text-xs font-medium text-foreground hover:bg-surface-secondary focus:bg-surface-secondary focus:text-foreground"
                   >
                     <User className="size-3.5 text-accent" />
                     <span>My Profile</span>
@@ -480,7 +489,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   <DropdownMenuItem asChild>
                     <Link
                       to="/studio/website"
-                      className="gap-2 cursor-pointer text-xs font-medium text-stone-900 hover:bg-stone-100 focus:bg-stone-100 focus:text-stone-950"
+                      className="gap-2 cursor-pointer text-xs font-medium text-foreground hover:bg-surface-secondary focus:bg-surface-secondary focus:text-foreground"
                     >
                       <LayoutDashboard className="size-3.5 text-accent" />
                       <span>Studio Admin Panel</span>
@@ -490,7 +499,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="gap-2 cursor-pointer text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 focus:bg-red-50 focus:text-red-700"
+                  className="gap-2 cursor-pointer text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive"
                 >
                   <LogOut className="size-3.5" />
                   <span>Logout</span>
@@ -501,7 +510,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link
               to={authTarget}
               aria-label={authLabel}
-              className="ml-1 h-7 px-2.5 rounded inline-flex items-center gap-1 text-[11px] font-semibold bg-stone-950 text-white hover:bg-accent transition-colors whitespace-nowrap"
+              className="h-8 px-2.5 sm:px-3 rounded-full inline-flex items-center justify-center gap-1 text-[11px] font-semibold uppercase tracking-[0.06em] leading-none bg-accent text-accent-foreground hover:bg-accent-hover active:scale-[0.98] transition-all whitespace-nowrap shrink-0 shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <LogIn className="size-3 shrink-0" />
               <span>Login</span>
@@ -532,17 +541,17 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                       className={cn(
                         "p-2.5 text-xs rounded border text-left flex flex-col justify-between gap-1",
                         isSelected
-                          ? "border-accent bg-accent/10 text-accent font-semibold"
-                          : "border-border text-foreground hover:bg-stone-50"
+                          ? "border-accent bg-accent/12 text-accent font-semibold"
+                          : "border-border text-foreground hover:bg-surface-secondary"
                       )}
                     >
                       <div className="flex items-center justify-between w-full">
                         <span className="font-semibold">{loc.name}</span>
-                        <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-stone-100 text-stone-600 font-medium">
+                        <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-surface-secondary text-text-secondary font-medium">
                           {loc.tag}
                         </span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground font-normal leading-tight">{loc.address}</p>
+                      <p className="text-[10px] text-text-muted font-normal leading-tight">{loc.address}</p>
                       <div className="flex items-center justify-between pt-0.5">
                         <span className="text-[10px] text-accent font-mono font-medium">📞 {sitePhone}</span>
                         {loc.mapsUrl && (
@@ -551,7 +560,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="text-[10px] text-stone-700 hover:text-accent font-semibold underline underline-offset-2 flex items-center gap-0.5 ml-2"
+                            className="text-[10px] text-text-secondary hover:text-accent font-semibold underline underline-offset-2 flex items-center gap-0.5 ml-2"
                           >
                             Map ↗
                           </a>
@@ -575,13 +584,13 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   key={item.to}
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between border-b border-stone-200/80 py-3 text-2xl font-display font-bold text-black hover:text-accent transition-colors"
+                  className="flex items-center justify-between border-b border-divider py-3 text-2xl font-display font-bold text-foreground hover:text-accent transition-colors"
                   style={{
                     WebkitTextStroke: "0.45px currentColor",
                   }}
                 >
                   <span>{item.label}</span>
-                  <span className="text-xs font-mono text-stone-500 font-bold">0{idx + 1}</span>
+                  <span className="text-xs font-mono text-text-muted font-bold">0{idx + 1}</span>
                 </Link>
               ))}
             </nav>
@@ -593,7 +602,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               to="/contact"
               hash="consultation"
               onClick={() => setOpen(false)}
-              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-foreground text-background px-4 py-3.5 text-xs tracking-[0.2em] uppercase font-semibold hover:bg-accent hover:text-white transition-colors rounded"
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-4 py-3.5 text-xs tracking-[0.2em] uppercase font-semibold hover:bg-accent hover:text-accent-foreground transition-colors rounded"
             >
               Get Free Quote & Consultation <ArrowRight className="size-3.5" />
             </Link>
@@ -603,7 +612,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <Link
                   to={authTarget}
                   onClick={() => setOpen(false)}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 border border-border bg-stone-50 text-stone-900 px-3 py-3 text-xs tracking-[0.12em] uppercase font-semibold hover:border-accent hover:text-accent transition-colors rounded"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 border border-border bg-surface-secondary text-foreground px-3 py-3 text-xs tracking-[0.12em] uppercase font-semibold hover:border-accent hover:text-accent transition-colors rounded"
                 >
                   <User className="size-4 text-accent shrink-0" />
                   <span>Profile</span>
@@ -611,7 +620,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 border border-red-200 bg-red-50/70 text-red-700 px-3 py-3 text-xs tracking-[0.12em] uppercase font-semibold hover:bg-red-100 transition-colors rounded cursor-pointer"
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 border border-destructive/30 bg-destructive/10 text-destructive px-3 py-3 text-xs tracking-[0.12em] uppercase font-semibold hover:bg-destructive/15 transition-colors rounded cursor-pointer"
                 >
                   <LogOut className="size-4 shrink-0" />
                   <span>Logout</span>
@@ -621,9 +630,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <Link
                 to={authTarget}
                 onClick={() => setOpen(false)}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 border border-border bg-stone-50 text-stone-900 px-4 py-3 text-xs tracking-[0.16em] uppercase font-semibold hover:border-accent hover:text-accent transition-colors rounded"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-accent text-accent-foreground px-4 py-3 text-xs tracking-[0.14em] uppercase font-semibold leading-none hover:bg-accent-hover transition-all rounded-full shadow-xs"
               >
-                <LogIn className="size-4 text-accent" />
+                <LogIn className="size-4 shrink-0" />
                 <span>Login</span>
               </Link>
             )}

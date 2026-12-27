@@ -85,22 +85,22 @@ const STATUS_CONFIG: Record<
 > = {
   new: {
     label: "New Brief",
-    badgeClass: "bg-amber-500/10 text-amber-600 border-amber-500/30 dark:text-amber-400",
+    badgeClass: "bg-amber-500/10 text-amber-700 border-amber-500/30",
     dotClass: "bg-amber-500",
   },
   contacted: {
     label: "Contacted",
-    badgeClass: "bg-blue-500/10 text-blue-600 border-blue-500/30 dark:text-blue-400",
+    badgeClass: "bg-blue-500/10 text-blue-700 border-blue-500/30",
     dotClass: "bg-blue-500",
   },
   qualified: {
     label: "Qualified",
-    badgeClass: "bg-purple-500/10 text-purple-600 border-purple-500/30 dark:text-purple-400",
+    badgeClass: "bg-purple-500/10 text-purple-700 border-purple-500/30",
     dotClass: "bg-purple-500",
   },
   converted: {
     label: "Converted Client",
-    badgeClass: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 dark:text-emerald-400",
+    badgeClass: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30",
     dotClass: "bg-emerald-500",
   },
   declined: {
@@ -412,10 +412,10 @@ function InquiriesManagementPage() {
                           <Button
                             asChild
                             size="sm"
-                            className="h-7 px-2.5 text-xs gap-1 border border-emerald-600/30 bg-white dark:bg-card text-emerald-950 dark:text-emerald-100 font-semibold shadow-2xs hover:bg-emerald-700 hover:text-white hover:border-emerald-700 hover:[&_svg]:text-white transition-all duration-200 cursor-pointer"
+                            className="h-7 px-2.5 text-xs gap-1 border border-emerald-600/30 bg-surface-elevated text-emerald-950 font-semibold shadow-2xs hover:bg-emerald-700 hover:text-white hover:border-emerald-700 hover:[&_svg]:text-white transition-all duration-200 cursor-pointer"
                           >
                             <a href={`tel:${item.phone || item.contact}`}>
-                              <Phone className="size-2.5 text-emerald-700 dark:text-emerald-400 transition-colors" />
+                              <Phone className="size-2.5 text-emerald-700 transition-colors" />
                               <span>Direct Call</span>
                             </a>
                           </Button>
@@ -494,7 +494,7 @@ function InquiriesManagementPage() {
                 {/* Direct Contact Banner */}
                 <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
                   <div className="flex items-center gap-2.5">
-                    <div className="size-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                    <div className="size-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-700">
                       <Phone className="size-4" />
                     </div>
                     <div>
@@ -519,10 +519,10 @@ function InquiriesManagementPage() {
                       <Button
                         asChild
                         size="sm"
-                        className="text-xs gap-1.5 border border-emerald-600/40 bg-white dark:bg-card text-emerald-950 dark:text-emerald-100 font-semibold shadow-2xs hover:bg-emerald-700 hover:text-white hover:border-emerald-700 hover:[&_svg]:text-white transition-all duration-200 cursor-pointer"
+                        className="text-xs gap-1.5 border border-emerald-600/40 bg-surface-elevated text-emerald-950 font-semibold shadow-2xs hover:bg-emerald-700 hover:text-white hover:border-emerald-700 hover:[&_svg]:text-white transition-all duration-200 cursor-pointer"
                       >
                         <a href={`tel:${selectedInquiry.phone || selectedInquiry.contact}`}>
-                          <Phone className="size-3 text-emerald-700 dark:text-emerald-400 transition-colors" />
+                          <Phone className="size-3 text-emerald-700 transition-colors" />
                           <span>Direct Call</span>
                         </a>
                       </Button>
@@ -611,10 +611,10 @@ function InquiriesManagementPage() {
                       <Button
                         asChild
                         size="sm"
-                        className="text-xs gap-1.5 border border-emerald-600/30 bg-white dark:bg-card text-emerald-950 dark:text-emerald-100 font-semibold shadow-2xs hover:bg-emerald-700 hover:text-white hover:border-emerald-700 hover:[&_svg]:text-white transition-all duration-200 cursor-pointer"
+                        className="text-xs gap-1.5 border border-emerald-600/30 bg-surface-elevated text-emerald-950 font-semibold shadow-2xs hover:bg-emerald-700 hover:text-white hover:border-emerald-700 hover:[&_svg]:text-white transition-all duration-200 cursor-pointer"
                       >
                         <a href={`tel:${selectedInquiry.phone || selectedInquiry.contact}`}>
-                          <Phone className="size-3 text-emerald-700 dark:text-emerald-400 transition-colors" />
+                          <Phone className="size-3 text-emerald-700 transition-colors" />
                           <span>Call Client</span>
                         </a>
                       </Button>

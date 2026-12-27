@@ -338,7 +338,7 @@ export function ArchitecturalFilmsSection({
                   <button
                     type="button"
                     onClick={() => onEditFilm(currentFilm, currentVideoIndex)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded border border-accent/40 bg-accent/10 text-accent hover:bg-accent hover:text-white transition-all cursor-pointer font-medium"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded border border-accent/40 bg-accent/10 text-accent hover:bg-accent hover:text-accent-foreground transition-all cursor-pointer font-medium"
                   >
                     <Pencil className="size-3" />
                     <span>Edit Reel</span>

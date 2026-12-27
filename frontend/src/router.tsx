@@ -6,12 +6,12 @@ export function createRouter() {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 1000 * 60 * 15, // 15 minutes fresh cache
-        gcTime: 1000 * 60 * 60 * 24, // 24 hours in-memory retention
+        staleTime: 1000 * 60 * 2, // 2 minutes fresh cache
+        gcTime: 1000 * 60 * 30, // 30 minutes in-memory retention
         refetchOnWindowFocus: false,
         refetchOnMount: false,
-        refetchOnReconnect: false,
-        retry: 2,
+        refetchOnReconnect: true,
+        retry: 1,
       },
     },
   });
@@ -21,7 +21,7 @@ export function createRouter() {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: "intent",
-    defaultPreloadStaleTime: 1000 * 60 * 15,
+    defaultPreloadStaleTime: 1000 * 60 * 2,
   });
 }
 

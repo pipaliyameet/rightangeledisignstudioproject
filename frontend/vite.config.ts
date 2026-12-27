@@ -5,9 +5,13 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { ConfigEnv, PluginOption, UserConfig } from "vite";
 
-export default defineConfig({
+const lovableConfig = defineConfig({
   vite: {
+    resolve: {
+      tsconfigPaths: true,
+    },
     build: {
       sourcemap: false,
     },
@@ -29,3 +33,27 @@ export default defineConfig({
     server: { entry: "server" },
   },
 });
+
+function stripTsconfigPathsPlugin(plugins: PluginOption[] = []): PluginOption[] {
+  return plugins.flatMap((entry) => {
+    if (Array.isArray(entry)) {
+      return [stripTsconfigPathsPlugin(entry)];
+    }
+    if (entry && typeof entry === "object" && "name" in entry && entry.name === "vite-tsconfig-paths") {
+      return [];
+    }
+    return [entry];
+  });
+}
+
+export default async function viteConfig(configEnv: ConfigEnv): Promise<UserConfig> {
+  const resolved = typeof lovableConfig === "function" ? await lovableConfig(configEnv) : lovableConfig;
+  return {
+    ...resolved,
+    resolve: {
+      ...resolved.resolve,
+      tsconfigPaths: true,
+    },
+    plugins: stripTsconfigPathsPlugin(resolved.plugins as PluginOption[]),
+  };
+}

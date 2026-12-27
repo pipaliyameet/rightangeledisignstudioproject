@@ -11,7 +11,8 @@ export function useFavorites() {
 
   const { data: favorites = [], isLoading } = useQuery<FavoriteItem[]>({
     queryKey: ["favorites", session?.email || "anonymous"],
-    queryFn: () => (isAuthenticated ? favoriteService.getFavorites() : Promise.resolve(favoriteService.getLocalFavorites())),
+    queryFn: () => (isAuthenticated ? favoriteService.getFavorites() : Promise.resolve([])),
+    enabled: isAuthenticated,
     staleTime: 1000 * 30,
     refetchOnWindowFocus: false,
   });
@@ -88,9 +89,9 @@ export function useFavorites() {
   });
 
   return {
-    favorites,
+    favorites: isAuthenticated ? favorites : [],
     favoriteIds,
-    count: favorites.length,
+    count: isAuthenticated ? favorites.length : 0,
     isLoading,
     isAuthenticated,
     isFavorite,

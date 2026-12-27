@@ -30,8 +30,10 @@ export function RightAngleSymbol({
   bracketColor?: string;
   showDesign?: boolean;
 } & React.SVGProps<SVGSVGElement>) {
-  // Brand color for outer right-angle bracket and DESIGN text: Solid Black (#000000)
-  const primaryColor = bracketColor || "#000000";
+  // Outer right-angle bracket & DESIGN text adapt to theme when theme="auto"
+  const primaryColor =
+    bracketColor ||
+    (theme === "light" ? "#FFFFFF" : theme === "dark" ? "#252522" : "currentColor");
   const orangeColor = "#F58220";
 
   const numHeight = typeof size === "number" ? size : parseInt(String(size), 10) || 36;
@@ -109,25 +111,42 @@ export function BrandLogo({
 
   if (variant === "symbol") {
     return (
-      <div className={cn("inline-flex items-center", className)}>
+      <div className={cn("inline-flex items-center text-foreground", className)}>
         <RightAngleSymbol size={currentSize.symbol} theme={theme} bracketColor={bracketColor} />
       </div>
     );
   }
 
+  const primaryTextClass =
+    theme === "light"
+      ? "text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]"
+      : theme === "dark"
+        ? "text-[#252522]"
+        : "text-foreground";
+
+  const primaryStroke =
+    theme === "light" ? "0.4px #ffffff" : theme === "dark" ? "0.5px #252522" : "0.45px currentColor";
+
+  const taglineTextClass =
+    theme === "light"
+      ? "text-stone-200 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]"
+      : "text-accent";
+
+  const taglineStroke = theme === "light" ? "0.4px #e7e5e4" : "0.45px currentColor";
+
   if (variant === "stacked" || variant === "full") {
     return (
-      <div className={cn("inline-flex flex-col items-start gap-2.5", className)}>
+      <div className={cn("inline-flex flex-col items-start gap-2.5 text-foreground", className)}>
         <RightAngleSymbol size={currentSize.symbol} theme={theme} bracketColor={bracketColor} />
         <div className="inline-flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap leading-none select-none">
           <span
             className={cn(
-              "font-display font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors text-black",
+              "font-display font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors",
               currentSize.text,
-              theme === "light" ? "text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]" : "text-black"
+              primaryTextClass
             )}
             style={{
-              WebkitTextStroke: theme === "light" ? "0.4px #ffffff" : "0.55px #000000",
+              WebkitTextStroke: primaryStroke,
             }}
           >
             RIGHT ANGLE
@@ -135,12 +154,12 @@ export function BrandLogo({
           {showTagline && (
             <span
               className={cn(
-                "font-display font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors text-accent",
+                "font-display font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors",
                 currentSize.text,
-                theme === "light" ? "text-stone-300 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]" : "text-accent"
+                taglineTextClass
               )}
               style={{
-                WebkitTextStroke: theme === "light" ? "0.4px #d6d3d1" : "0.5px currentColor",
+                WebkitTextStroke: taglineStroke,
               }}
             >
               DESIGN STUDIO
@@ -153,17 +172,17 @@ export function BrandLogo({
 
   // Default: Horizontal Layout (RIGHT ANGLE DESIGN STUDIO in ONE single line)
   return (
-    <div className={cn("inline-flex items-center", currentSize.gap, className)}>
+    <div className={cn("inline-flex items-center text-foreground", currentSize.gap, className)}>
       <RightAngleSymbol size={currentSize.symbol} theme={theme} bracketColor={bracketColor} />
       <div className="inline-flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap leading-none select-none">
         <span
           className={cn(
-            "font-display font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap text-black",
+            "font-display font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap",
             currentSize.text,
-            theme === "light" ? "text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]" : "text-black"
+            primaryTextClass
           )}
           style={{
-            WebkitTextStroke: theme === "light" ? "0.4px #ffffff" : "0.55px #000000",
+            WebkitTextStroke: primaryStroke,
           }}
         >
           RIGHT ANGLE
@@ -171,12 +190,12 @@ export function BrandLogo({
         {showTagline && (
           <span
             className={cn(
-              "font-display font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap text-accent",
+              "font-display font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap",
               currentSize.text,
-              theme === "light" ? "text-stone-300 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]" : "text-accent"
+              taglineTextClass
             )}
             style={{
-              WebkitTextStroke: theme === "light" ? "0.4px #d6d3d1" : "0.5px currentColor",
+              WebkitTextStroke: taglineStroke,
             }}
           >
             DESIGN STUDIO

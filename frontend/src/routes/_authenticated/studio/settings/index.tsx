@@ -17,12 +17,27 @@ import {
   User,
   Phone,
   CheckCircle2,
+  Plus,
+  Trash2,
+  Lock,
+  AlertTriangle,
 } from "lucide-react";
 import { getStudioAuditLog } from "@/lib/studio-admin.functions";
 import { updateUserProfile } from "@/lib/session.functions";
 import { useSession } from "@/hooks/useSession";
 import { useSiteContact } from "@/hooks/useSiteContact";
 import { publicService } from "@/services/public.service";
+import { adminSecurityService, type AllowedAdminEmailEntry } from "@/services/adminSecurity.service";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { broadcastCmsUpdate } from "@/lib/cms-live-sync";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
@@ -72,6 +87,73 @@ function StudioSettingsPage() {
 
   const [activeTab, setActiveTab] = useState("account");
   const [auditSearch, setAuditSearch] = useState("");
+
+  // Security: Allowed Admin Emails State
+  const [newAllowedEmail, setNewAllowedEmail] = useState("");
+  const [allowedEmailError, setAllowedEmailError] = useState<string | null>(null);
+  const [pendingDeleteEntry, setPendingDeleteEntry] = useState<AllowedAdminEmailEntry | null>(null);
+
+  const {
+    data: allowedEmailsData,
+    isLoading: isAllowedEmailsLoading,
+    isError: isAllowedEmailsError,
+    error: allowedEmailsQueryError,
+    refetch: refetchAllowedEmails,
+  } = useQuery({
+    queryKey: ["admin", "security", "allowed-emails"],
+    queryFn: () => adminSecurityService.listAllowedEmails(),
+    enabled: Boolean(session?.roles?.includes("admin")),
+    retry: 1,
+  });
+
+  const addAllowedEmailMutation = useMutation({
+    mutationFn: (email: string) => adminSecurityService.addAllowedEmail(email),
+    onSuccess: () => {
+      setNewAllowedEmail("");
+      setAllowedEmailError(null);
+      toast.success("Authorized admin email added.");
+      queryClient.invalidateQueries({ queryKey: ["admin", "security", "allowed-emails"] });
+      queryClient.invalidateQueries({ queryKey: ["studio", "audit-log"] });
+    },
+    onError: (err: any) => {
+      const msg = err?.message || "Could not add allowed admin email.";
+      setAllowedEmailError(msg);
+      toast.error(msg);
+    },
+  });
+
+  const removeAllowedEmailMutation = useMutation({
+    mutationFn: (id: string) => adminSecurityService.removeAllowedEmail(id),
+    onSuccess: () => {
+      setPendingDeleteEntry(null);
+      toast.success("Allowed email removed.", {
+        description: "Future admin logins and active sessions for that email are revoked.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["admin", "security", "allowed-emails"] });
+      queryClient.invalidateQueries({ queryKey: ["studio", "audit-log"] });
+    },
+    onError: (err: any) => {
+      setPendingDeleteEntry(null);
+      toast.error(err?.message || "Could not remove allowed admin email.");
+    },
+  });
+
+  const handleAddAllowedEmail = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newAllowedEmail.trim();
+    if (!trimmed) {
+      setAllowedEmailError("Please enter an email address.");
+      return;
+    }
+    const atIndex = trimmed.indexOf("@");
+    const dotAfterAt = atIndex > 0 ? trimmed.indexOf(".", atIndex + 2) : -1;
+    if (atIndex <= 0 || dotAfterAt <= atIndex + 1 || dotAfterAt === trimmed.length - 1 || /\s/.test(trimmed)) {
+      setAllowedEmailError("Please enter a valid email address.");
+      return;
+    }
+    setAllowedEmailError(null);
+    addAllowedEmailMutation.mutate(trimmed);
+  };
 
   const { phone: sitePhone, countryCode: siteCountryCode, whatsappNumber: siteWhatsapp } = useSiteContact();
 
@@ -232,18 +314,9 @@ function StudioSettingsPage() {
               <User className="size-3.5" />
               <span>Owner Account Profile</span>
             </TabsTrigger>
-            <TabsTrigger value="contact" className="text-xs gap-1.5 shrink-0 px-3 py-1.5">
-              <Phone className="size-3.5" />
-              <span>Business Contact Settings</span>
-            </TabsTrigger>
-            <TabsTrigger value="profile" className="text-xs shrink-0 px-3 py-1.5">
-              Studio Practice Profile
-            </TabsTrigger>
-            <TabsTrigger value="financial" className="text-xs shrink-0 px-3 py-1.5">
-              GST & Invoicing Defaults
-            </TabsTrigger>
-            <TabsTrigger value="audit" className="text-xs shrink-0 px-3 py-1.5">
-              Audit Activity Log ({(auditLog ?? []).length})
+            <TabsTrigger value="security" className="text-xs gap-1.5 shrink-0 px-3 py-1.5">
+              <ShieldCheck className="size-3.5" />
+              <span>Security</span>
             </TabsTrigger>
           </TabsList>
         </div>
@@ -332,277 +405,177 @@ function StudioSettingsPage() {
           </form>
         </TabsContent>
 
-        {/* 1. BUSINESS CONTACT SETTINGS */}
-        <TabsContent value="contact" className="space-y-6 max-w-2xl">
-          <form
-            onSubmit={handleContactSave}
-            className="rounded border border-border bg-card p-4 sm:p-6 space-y-4 text-xs shadow-xs"
-          >
-            <div className="pb-3 border-b border-border flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-medium text-foreground">Business Contact Settings</h3>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Single authoritative phone number stored in MongoDB and synced across header, footer, contact page, Call Now, and WhatsApp buttons.
-                </p>
+        <TabsContent value="security" className="space-y-6 max-w-3xl">
+          <div className="rounded border border-border bg-card p-4 sm:p-6 space-y-5 text-xs shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border">
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 items-center justify-center rounded-lg bg-accent/15 border border-accent/30 text-accent shrink-0">
+                  <ShieldCheck className="size-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Allowed Admin Emails</h3>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                    Manage which email addresses are permitted to access the admin panel.
+                  </p>
+                </div>
               </div>
-              <div className="rounded bg-accent/10 border border-accent/30 px-2.5 py-1 text-[11px] font-mono text-accent">
-                Saved: {sitePhone}
-              </div>
+              <Badge variant="outline" className="font-mono text-[10px] gap-1 text-accent border-accent/30">
+                <Lock className="size-3" />
+                <span>Admin Access Control</span>
+              </Badge>
             </div>
 
-            {contactSavedBanner && (
-              <div className="flex items-center gap-2 rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:text-emerald-300 text-xs">
-                <CheckCircle2 className="size-4 shrink-0" />
-                <span>{contactSavedBanner}</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Country Code
-                </Label>
-                <Input
-                  value={contactCountryCode}
-                  onChange={(e) => setContactCountryCode(e.target.value)}
-                  placeholder="+91"
-                  className="mt-1.5 font-mono"
-                />
-              </div>
-              <div className="sm:col-span-3">
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Primary Business Phone Number *
-                </Label>
-                <Input
-                  value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="+91 90996 79841"
-                  className="mt-1.5 font-mono"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                WhatsApp Number (Optional — defaults to primary number)
-              </Label>
-              <Input
-                value={contactWhatsapp}
-                onChange={(e) => setContactWhatsapp(e.target.value)}
-                placeholder={`Leave blank to use ${siteWhatsapp}`}
-                className="mt-1.5 font-mono"
-              />
-              <p className="text-[10px] text-muted-foreground mt-1">
-                Active WhatsApp link destination: <span className="font-mono text-foreground">https://wa.me/{siteWhatsapp}</span>
-              </p>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between border-t border-border">
-              <span className="text-[10px] text-muted-foreground">
-                Admin-only endpoint · Normalized & cached automatically
+            <div className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-foreground/90 flex items-start gap-2.5">
+              <AlertTriangle className="size-4 text-warning shrink-0 mt-0.5" />
+              <span>
+                Only emails in this allowlist with an active admin account and valid credentials can sign in to the studio admin panel.
               </span>
-              <Button
-                type="submit"
-                disabled={contactMutation.isPending}
-                className="bg-accent text-accent-foreground hover:bg-accent/90 text-xs px-5 cursor-pointer gap-1.5"
-              >
-                <Save className="size-3.5" />
-                <span>{contactMutation.isPending ? "Saving Changes…" : "Save Changes"}</span>
-              </Button>
             </div>
-          </form>
-        </TabsContent>
 
-        {/* 2. STUDIO PRACTICE PROFILE */}
-        <TabsContent value="profile" className="space-y-6 max-w-2xl">
-          <form
-            onSubmit={handleSave}
-            className="rounded border border-border bg-card p-4 sm:p-6 space-y-4 text-xs"
-          >
-            <div>
+            {/* Add Allowed Email Form */}
+            <form onSubmit={handleAddAllowedEmail} className="space-y-2">
               <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Practice Name
+                Authorize Admin Email Address
               </Label>
-              <Input
-                value={studioProfile.studioName}
-                onChange={(e) => setStudioProfile({ ...studioProfile, studioName: e.target.value })}
-                className="mt-1.5"
-              />
-            </div>
-
-            <div>
-              <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Tagline / Mission
-              </Label>
-              <Input
-                value={studioProfile.tagline}
-                onChange={(e) => setStudioProfile({ ...studioProfile, tagline: e.target.value })}
-                className="mt-1.5"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Official Email
-                </Label>
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <Input
-                  value={studioProfile.email}
-                  onChange={(e) => setStudioProfile({ ...studioProfile, email: e.target.value })}
-                  className="mt-1.5"
+                  type="email"
+                  value={newAllowedEmail}
+                  onChange={(e) => {
+                    setNewAllowedEmail(e.target.value);
+                    if (allowedEmailError) setAllowedEmailError(null);
+                  }}
+                  placeholder="admin@rightangle.design"
+                  disabled={addAllowedEmailMutation.isPending}
+                  className="flex-1"
                 />
+                <Button
+                  type="submit"
+                  disabled={addAllowedEmailMutation.isPending}
+                  className="bg-accent text-accent-foreground hover:bg-accent/90 text-xs px-4 cursor-pointer gap-1.5 shrink-0"
+                >
+                  <Plus className="size-3.5" />
+                  <span>{addAllowedEmailMutation.isPending ? "Adding…" : "Add Email"}</span>
+                </Button>
               </div>
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Phone Number
-                </Label>
-                <Input
-                  value={studioProfile.phone}
-                  onChange={(e) => setStudioProfile({ ...studioProfile, phone: e.target.value })}
-                  className="mt-1.5"
+              {allowedEmailError && (
+                <p className="text-[11px] text-destructive font-medium">{allowedEmailError}</p>
+              )}
+            </form>
+
+            {/* Authorized Entries List */}
+            <div className="space-y-2.5 pt-2 border-t border-border">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                  Authorized Entries ({allowedEmailsData?.total ?? 0})
+                </span>
+                {allowedEmailsData?.isRecoveryProtected && (
+                  <span className="text-[10px] text-muted-foreground">
+                    Final entry protected from deletion for admin recovery
+                  </span>
+                )}
+              </div>
+
+              {isAllowedEmailsLoading ? (
+                <LoadingBlock label="Loading authorized admin entries..." />
+              ) : isAllowedEmailsError ? (
+                <ErrorBlock
+                  error={allowedEmailsQueryError || "Unable to load allowed admin emails."}
+                  onRetry={() => refetchAllowedEmails()}
                 />
-              </div>
-            </div>
-
-            <div>
-              <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                Registered Studio Office Address
-              </Label>
-              <Input
-                value={studioProfile.address}
-                onChange={(e) => setStudioProfile({ ...studioProfile, address: e.target.value })}
-                className="mt-1.5"
-              />
-            </div>
-
-            <div className="pt-3 border-t border-border flex justify-end">
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-primary text-primary-foreground gap-1.5 text-xs"
-              >
-                <Save className="h-3.5 w-3.5" /> Save Practice Profile
-              </Button>
-            </div>
-          </form>
-        </TabsContent>
-
-        {/* 2. FINANCIAL & GST SETTINGS */}
-        <TabsContent value="financial" className="space-y-6 max-w-2xl">
-          <form
-            onSubmit={handleSave}
-            className="rounded border border-border bg-card p-4 sm:p-6 space-y-4 text-xs"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  GSTIN Identification
-                </Label>
-                <Input
-                  value={studioProfile.gstin}
-                  onChange={(e) => setStudioProfile({ ...studioProfile, gstin: e.target.value })}
-                  className="mt-1.5 font-mono"
+              ) : !allowedEmailsData?.items?.length ? (
+                <EmptyState
+                  message="No authorized admin emails. Add at least one authorized admin email above to enable admin panel access."
                 />
-              </div>
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  PAN Number
-                </Label>
-                <Input
-                  value={studioProfile.pan}
-                  onChange={(e) => setStudioProfile({ ...studioProfile, pan: e.target.value })}
-                  className="mt-1.5 font-mono"
-                />
-              </div>
-            </div>
+              ) : (
+                <div className="divide-y divide-border rounded-md border border-border bg-background/60">
+                  {allowedEmailsData.items.map((entry) => {
+                    const isLastEntry = allowedEmailsData.isRecoveryProtected;
+                    const isDeletingThis =
+                      removeAllowedEmailMutation.isPending && pendingDeleteEntry?.id === entry.id;
+                    return (
+                      <div
+                        key={entry.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex size-8 items-center justify-center rounded-full bg-accent/10 text-accent shrink-0">
+                            <Lock className="size-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium text-foreground">{entry.email}</span>
+                              <Badge
+                                variant="secondary"
+                                className="text-[10px] uppercase tracking-wider bg-success/15 text-success border-success/20"
+                              >
+                                {entry.status}
+                              </Badge>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                              Added {shortDate(entry.createdAt)} · by {entry.creatorName}
+                            </p>
+                          </div>
+                        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Standard Tax Slab
-                </Label>
-                <Input
-                  value={studioProfile.taxRate}
-                  onChange={(e) => setStudioProfile({ ...studioProfile, taxRate: e.target.value })}
-                  className="mt-1.5 font-mono"
-                />
-              </div>
-              <div>
-                <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Currency
-                </Label>
-                <Input
-                  value={studioProfile.currency}
-                  disabled
-                  className="mt-1.5 font-mono bg-muted/40"
-                />
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-border flex justify-end">
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-primary text-primary-foreground gap-1.5 text-xs"
-              >
-                <Save className="h-3.5 w-3.5" /> Save Financial Configuration
-              </Button>
-            </div>
-          </form>
-        </TabsContent>
-
-        {/* 3. AUDIT ACTIVITY LOG */}
-        <TabsContent value="audit" className="space-y-4">
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-              <Input
-                placeholder="Search audit trail by user, action, project..."
-                value={auditSearch}
-                onChange={(e) => setAuditSearch(e.target.value)}
-                className="pl-8 h-8 text-xs"
-              />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isLastEntry || removeAllowedEmailMutation.isPending}
+                          onClick={() => setPendingDeleteEntry(entry)}
+                          title={
+                            isLastEntry
+                              ? "Cannot remove the final remaining recovery account"
+                              : "Remove authorized email"
+                          }
+                          className="text-[11px] h-8 gap-1.5 text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 cursor-pointer disabled:opacity-50"
+                        >
+                          <Trash2 className="size-3.5" />
+                          <span>{isDeletingThis ? "Removing…" : "Remove"}</span>
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="rounded border border-border bg-card overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-border bg-muted/20 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <th className="px-5 py-3">Timestamp</th>
-                  <th className="px-4 py-3">User / Actor</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">Target Entity</th>
-                  <th className="px-5 py-3">Audit Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filteredAudit.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="px-5 py-3.5 font-mono text-muted-foreground text-[11px] whitespace-nowrap">
-                      {entry.timestamp}
-                    </td>
-                    <td className="px-4 py-3.5 font-medium text-foreground whitespace-nowrap">
-                      {entry.user_name}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <Badge variant="outline" className="text-[10px] font-semibold">
-                        {entry.action}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3.5 text-accent font-medium whitespace-nowrap">
-                      {entry.entity_title}
-                    </td>
-                    <td className="px-5 py-3.5 text-muted-foreground leading-relaxed">
-                      {entry.detail}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AlertDialog
+            open={Boolean(pendingDeleteEntry)}
+            onOpenChange={(open) => {
+              if (!open && !removeAllowedEmailMutation.isPending) setPendingDeleteEntry(null);
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Remove Authorized Admin Email?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Removing <strong className="text-foreground">{pendingDeleteEntry?.email}</strong> from this allowlist will immediately block future admin panel logins and revoke active sessions for this email address.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={removeAllowedEmailMutation.isPending}>
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={removeAllowedEmailMutation.isPending}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (pendingDeleteEntry) {
+                      removeAllowedEmailMutation.mutate(pendingDeleteEntry.id);
+                    }
+                  }}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {removeAllowedEmailMutation.isPending ? "Removing…" : "Remove Access"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </TabsContent>
+
       </Tabs>
     </AppShell>
   );

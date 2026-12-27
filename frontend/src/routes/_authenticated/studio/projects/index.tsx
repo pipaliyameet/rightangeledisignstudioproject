@@ -123,7 +123,7 @@ function ProjectsRegister() {
 
       {/* Filter Bar */}
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[240px]">
+        <div className="relative w-full sm:flex-1 sm:min-w-[240px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Search by title, code, client, designer, city..."
@@ -134,7 +134,7 @@ function ProjectsRegister() {
         </div>
 
         <Select value={stageFilter} onValueChange={setStageFilter}>
-          <SelectTrigger className="w-[180px] h-9 text-xs">
+          <SelectTrigger className="w-full sm:w-[180px] h-9 text-xs">
             <SelectValue placeholder="All Stages" />
           </SelectTrigger>
           <SelectContent>

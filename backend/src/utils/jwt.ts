@@ -14,14 +14,17 @@ export interface TokenPayload {
 
 export function signToken(payload: TokenPayload, expiresInSeconds?: number): string {
   return jwt.sign(payload, env.JWT_SECRET, {
+    algorithm: "HS256",
     expiresIn: (expiresInSeconds ?? env.JWT_EXPIRES_IN) as any,
   });
 }
 
 export function verifyToken(token: string): TokenPayload | null {
   try {
-    return jwt.verify(token, env.JWT_SECRET) as TokenPayload;
-  } catch (error) {
+    return jwt.verify(token, env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    }) as TokenPayload;
+  } catch {
     return null;
   }
 }

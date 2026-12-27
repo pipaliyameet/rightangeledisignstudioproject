@@ -35,7 +35,7 @@ const router = Router();
 // Public media access
 router.get("/homepage", getHomepageMedia);
 router.get("/categories", listMediaCategories);
-router.get("/drive-status", getDriveStatusHandler);
+router.get("/drive-status", requireAuth, requireStaff, getDriveStatusHandler);
 router.get("/drive-image/:id", proxyDriveImage);
 router.get("/local/:filename", serveLocalMedia);
 router.get("/stream-video/:id", streamVideo);

@@ -23,7 +23,8 @@ interface CacheEntry<T> {
   timestamp: number;
 }
 const publicResponseCache = new Map<string, CacheEntry<any>>();
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes TTL
+// Short 15s burst cache keeps multi-instance Vercel responses consistent within 15s
+const CACHE_TTL_MS = 15 * 1000;
 
 export function invalidatePublicCache(keyPrefix?: string) {
   if (!keyPrefix) {
@@ -78,7 +79,7 @@ const enquirySchema = z.object({
 
 export async function getHomeData(req: Request, res: Response, next: NextFunction) {
   try {
-    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+    res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
 
     const cached = getCached<any>("home_data");
     if (cached) {
@@ -100,7 +101,6 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
     const [
       caseStudiesDocs,
       recentJournal,
-      heroMedia,
       homepageMediaDocs,
       services,
       processSteps,
@@ -110,7 +110,6 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
     ] = await Promise.all([
       caseStudiesCol.find({}).sort({ sortOrder: 1, publishedAt: -1 }).limit(12).toArray(),
       journalCol.find({}).sort({ publishedAt: -1 }).limit(3).toArray(),
-      mediaCol.find({ visibility: "website", isFeatured: true }).sort({ sortOrder: 1 }).limit(16).toArray(),
       mediaCol
         .find({
           $or: [
@@ -127,6 +126,10 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
       materialsCol.find({}).limit(6).toArray(),
       settingsCol.find({}).toArray(),
     ]);
+
+    const heroMedia = homepageMediaDocs
+      .filter((m: any) => m.visibility === "website" && m.isFeatured === true)
+      .slice(0, 16);
 
     const settingsMap: Record<string, any> = {};
     for (const doc of settingsDocs) {

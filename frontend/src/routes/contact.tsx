@@ -83,7 +83,7 @@ export function ContactPage() {
       {/* =========================================================================
           HERO / PAGE HEADER (Properly Padded, No Clip Behind Header)
           ========================================================================= */}
-      <section className="border-b border-border/80 bg-stone-50/70 dark:bg-card/30 py-7 sm:py-10">
+      <section className="border-b border-border bg-surface py-7 sm:py-10">
         <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -105,9 +105,9 @@ export function ContactPage() {
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 md:justify-end">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-stone-700 dark:text-stone-300">
+                <div className="inline-flex items-center gap-2 text-xs font-mono text-text-secondary">
                   <ShieldCheck className="size-4 text-accent stroke-[2.2] shrink-0" />
-                  <span>Founder & Principal: <strong>Ravi Pipaliya</strong></span>
+                  <span>Founder & Principal: <strong className="text-foreground">Ravi Pipaliya</strong></span>
                 </div>
                 <ShareSiteButton label="Share" align="right" />
               </div>
@@ -119,7 +119,7 @@ export function ContactPage() {
       {/* =========================================================================
           PROMINENT 3-STUDIO LOCATION CARDS (Full Width Showcase, No Squeezing)
           ========================================================================= */}
-      <section id="studios" className="border-b border-border/70 bg-white dark:bg-background py-8 sm:py-10">
+      <section id="studios" className="border-b border-divider bg-background py-8 sm:py-10">
         <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2">
@@ -135,23 +135,23 @@ export function ContactPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
             {/* 1. Jetpur Studio (HQ) */}
-            <div className="rounded-xl border-2 border-accent/25 bg-[#FBF9F6] dark:bg-card p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
+            <div className="rounded-xl border-2 border-accent/35 bg-surface-elevated p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">Jetpur Studio</h3>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-accent text-white font-bold tracking-wider">
+                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-accent text-accent-foreground font-bold tracking-wider">
                     HQ Studio
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-sans">
+                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
                   1st Floor, Shree Nathji Complex, Junagadh Road, Jetpur, Gujarat - 360370
                 </p>
-                <p className="mt-2.5 text-[11px] text-stone-500 font-mono flex items-center gap-1.5">
+                <p className="mt-2.5 text-[11px] text-text-muted font-mono flex items-center gap-1.5">
                   <Clock className="size-3.5 text-accent" /> Mon – Sat: 10:00 AM – 7:00 PM
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-border flex items-center justify-between gap-2">
+              <div className="mt-5 pt-3 border-t border-divider flex items-center justify-between gap-2">
                 <a
                   href={telHref}
                   className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-accent hover:underline"
@@ -162,7 +162,7 @@ export function ContactPage() {
                   href={jetpurMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-sans font-semibold text-stone-700 dark:text-stone-300 hover:text-accent flex items-center gap-1"
+                  className="text-xs font-sans font-semibold text-text-secondary hover:text-accent flex items-center gap-1"
                 >
                   <span>Map</span>
                   <ExternalLink className="size-3.5" />
@@ -171,23 +171,23 @@ export function ContactPage() {
             </div>
 
             {/* 2. Rajkot Studio (Design Hub) */}
-            <div className="rounded-xl border border-border bg-[#FBF9F6] dark:bg-card p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
+            <div className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">Rajkot Studio</h3>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-stone-200 dark:bg-stone-800 text-stone-900 dark:text-stone-100 font-bold tracking-wider">
+                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-surface-secondary text-foreground font-bold tracking-wider">
                     Design Studio
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-sans">
+                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
                   919, RK Empire, Near Mavdi Bridge, 150 Ft. Ring Road, Rajkot - 360004
                 </p>
-                <p className="mt-2.5 text-[11px] text-stone-500 font-mono flex items-center gap-1.5">
+                <p className="mt-2.5 text-[11px] text-text-muted font-mono flex items-center gap-1.5">
                   <Clock className="size-3.5 text-accent" /> Mon – Sat: 10:00 AM – 7:00 PM
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-border flex items-center justify-between gap-2">
+              <div className="mt-5 pt-3 border-t border-divider flex items-center justify-between gap-2">
                 <a
                   href={telHref}
                   className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-accent hover:underline"
@@ -198,7 +198,7 @@ export function ContactPage() {
                   href={rajkotMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-sans font-semibold text-stone-700 dark:text-stone-300 hover:text-accent flex items-center gap-1"
+                  className="text-xs font-sans font-semibold text-text-secondary hover:text-accent flex items-center gap-1"
                 >
                   <span>Map</span>
                   <ExternalLink className="size-3.5" />
@@ -207,23 +207,23 @@ export function ContactPage() {
             </div>
 
             {/* 3. Ahmedabad (Coming Soon) */}
-            <div className="rounded-xl border border-border bg-[#FBF9F6] dark:bg-card p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
+            <div className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">Ahmedabad Studio</h3>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold tracking-wider">
+                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-warning/15 text-warning font-bold tracking-wider">
                     Coming Soon
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-sans">
+                <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-sans">
                   Upcoming Studio Office — Opening Soon in Ahmedabad. On-site client consultations & project bookings are currently available by appointment.
                 </p>
-                <p className="mt-2 text-[11px] text-stone-500 font-mono italic">
+                <p className="mt-2 text-[11px] text-text-muted font-mono italic">
                   *New Ahmedabad office launching soon; Ravi Pipaliya personally visits your site for measurements & turnkey planning
                 </p>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-border flex items-center justify-between gap-2">
+              <div className="mt-5 pt-3 border-t border-divider flex items-center justify-between gap-2">
                 <a
                   href={telHref}
                   className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-accent hover:underline"
@@ -234,7 +234,7 @@ export function ContactPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-sans font-semibold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                  className="text-xs font-sans font-semibold text-success hover:underline flex items-center gap-1"
                 >
                   <span>Book Site Visit</span>
                   <ArrowUpRight className="size-3.5" />
@@ -249,7 +249,7 @@ export function ContactPage() {
           BALANCED WORKSPACE: LEFT CONTACT CHANNELS + RIGHT INQUIRY FORM
           Both columns now have equal vertical height — ZERO empty void!
           ========================================================================= */}
-      <section id="consultation" className="py-10 sm:py-14 bg-stone-50/50 dark:bg-card/20">
+      <section id="consultation" className="py-10 sm:py-14 bg-surface">
         <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
@@ -259,13 +259,13 @@ export function ContactPage() {
             <div className="lg:col-span-5 space-y-4">
 
               {/* 1. WhatsApp Priority Card */}
-              <div className="rounded-xl border-2 border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-white to-white dark:via-card dark:to-card p-5 sm:p-6 shadow-sm hover:border-emerald-500/50 transition-all">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/70">
-                  <div className="flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="rounded-xl border-2 border-success/30 bg-surface-elevated p-5 sm:p-6 shadow-sm hover:border-success/50 transition-all">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-divider">
+                  <div className="flex items-center gap-2 text-xs font-mono font-semibold text-success">
+                    <span className="size-2 rounded-full bg-success animate-pulse" />
                     <span>Fastest Response · Online</span>
                   </div>
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-emerald-800 dark:text-emerald-300 font-bold bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded">
+                  <span className="text-[10px] uppercase font-mono tracking-wider text-success font-bold bg-success/10 px-2 py-0.5 rounded">
                     Instant Chat
                   </span>
                 </div>
@@ -301,40 +301,40 @@ export function ContactPage() {
               {/* 2. Direct Phone & Studio Email (2-Column Grid) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {/* Phone */}
-                <div className="rounded-xl border border-border bg-white dark:bg-card p-4 flex flex-col justify-between shadow-2xs">
+                <div className="rounded-xl border border-border bg-surface-elevated p-4 flex flex-col justify-between shadow-2xs">
                   <div>
-                    <div className="flex items-center gap-2 text-stone-900 dark:text-stone-100 mb-1">
+                    <div className="flex items-center gap-2 text-foreground mb-1">
                       <Phone className="size-4 text-accent stroke-[2.3]" />
                       <span className="text-xs font-mono uppercase font-bold tracking-wider">Direct Phone</span>
                     </div>
                     <p className="text-sm font-bold font-mono text-foreground mt-1">
                       {phone}
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">Mon – Sat, 10am – 7pm</p>
+                    <p className="text-[11px] text-text-muted mt-0.5">Mon – Sat, 10am – 7pm</p>
                   </div>
                   <a
                     href={telHref}
-                    className="mt-3.5 w-full inline-flex items-center justify-center rounded bg-stone-100 dark:bg-stone-800 hover:bg-stone-900 hover:text-white px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
+                    className="mt-3.5 w-full inline-flex items-center justify-center rounded bg-surface-secondary hover:bg-accent hover:text-accent-foreground px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
                   >
                     Call Now
                   </a>
                 </div>
 
                 {/* Email */}
-                <div className="rounded-xl border border-border bg-white dark:bg-card p-4 flex flex-col justify-between shadow-2xs">
+                <div className="rounded-xl border border-border bg-surface-elevated p-4 flex flex-col justify-between shadow-2xs">
                   <div>
-                    <div className="flex items-center gap-2 text-stone-900 dark:text-stone-100 mb-1">
+                    <div className="flex items-center gap-2 text-foreground mb-1">
                       <Mail className="size-4 text-accent stroke-[2.3]" />
                       <span className="text-xs font-mono uppercase font-bold tracking-wider">Studio Email</span>
                     </div>
                     <p className="text-xs font-bold font-mono text-foreground mt-1 truncate">
                       {STUDIO_DETAILS.email}
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">Replies within 24h</p>
+                    <p className="text-[11px] text-text-muted mt-0.5">Replies within 24h</p>
                   </div>
                   <a
                     href={`mailto:${STUDIO_DETAILS.email}?subject=${encodeURIComponent("Interior Design Project Inquiry — Right Angle Design Studio")}`}
-                    className="mt-3.5 w-full inline-flex items-center justify-center rounded bg-stone-100 dark:bg-stone-800 hover:bg-stone-900 hover:text-white px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
+                    className="mt-3.5 w-full inline-flex items-center justify-center rounded bg-surface-secondary hover:bg-accent hover:text-accent-foreground px-3 py-1.5 text-xs font-semibold text-foreground transition-colors"
                   >
                     Send Email
                   </a>
@@ -347,56 +347,56 @@ export function ContactPage() {
                   href={STUDIO_DETAILS.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-border bg-white dark:bg-card p-3.5 flex items-center justify-between group hover:border-accent hover:shadow-xs transition-all cursor-pointer"
+                  className="rounded-xl border border-border bg-surface-elevated p-3.5 flex items-center justify-between group hover:border-accent hover:shadow-xs transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-pink-500/10 text-pink-600">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-pink-500/10 text-pink-700">
                       <Instagram className="size-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold text-foreground group-hover:text-accent truncate">Instagram</p>
-                      <p className="text-[10px] text-muted-foreground font-mono truncate">@right_angle</p>
+                      <p className="text-[10px] text-text-muted font-mono truncate">@right_angle</p>
                     </div>
                   </div>
-                  <ExternalLink className="size-3 text-muted-foreground group-hover:text-accent shrink-0" />
+                  <ExternalLink className="size-3 text-text-muted group-hover:text-accent shrink-0" />
                 </a>
 
                 <a
                   href={STUDIO_DETAILS.facebookUrl || "https://www.facebook.com/rightangle919"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl border border-border bg-white dark:bg-card p-3.5 flex items-center justify-between group hover:border-accent hover:shadow-xs transition-all cursor-pointer"
+                  className="rounded-xl border border-border bg-surface-elevated p-3.5 flex items-center justify-between group hover:border-accent hover:shadow-xs transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-blue-700">
                       <Facebook className="size-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold text-foreground group-hover:text-accent truncate">Facebook</p>
-                      <p className="text-[10px] text-muted-foreground font-mono truncate">@rightangle919</p>
+                      <p className="text-[10px] text-text-muted font-mono truncate">@rightangle919</p>
                     </div>
                   </div>
-                  <ExternalLink className="size-3 text-muted-foreground group-hover:text-accent shrink-0" />
+                  <ExternalLink className="size-3 text-text-muted group-hover:text-accent shrink-0" />
                 </a>
               </div>
 
               {/* 4. Studio Guarantee & Standards Card */}
-              <div className="rounded-xl border border-border/80 bg-white dark:bg-card p-4.5 space-y-2.5 shadow-2xs">
-                <p className="text-[10px] font-mono tracking-widest uppercase text-muted-foreground font-bold">
+              <div className="rounded-xl border border-border bg-surface-elevated p-4.5 space-y-2.5 shadow-2xs">
+                <p className="text-[10px] font-mono tracking-widest uppercase text-text-muted font-bold">
                   The Right Angle Commitment
                 </p>
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                  <div className="p-2 rounded-lg bg-stone-50 dark:bg-background border border-border/60">
+                  <div className="p-2 rounded-lg bg-surface-secondary/70 border border-border/60">
                     <p className="text-sm sm:text-base font-bold text-accent font-display">{STUDIO_YEARS_EXPERIENCE} Yrs</p>
-                    <p className="text-[9px] font-mono uppercase text-muted-foreground">Since 2011</p>
+                    <p className="text-[9px] font-mono uppercase text-text-muted">Since 2011</p>
                   </div>
-                  <div className="p-2 rounded-lg bg-stone-50 dark:bg-background border border-border/60">
+                  <div className="p-2 rounded-lg bg-surface-secondary/70 border border-border/60">
                     <p className="text-sm sm:text-base font-bold text-accent font-display">Turnkey</p>
-                    <p className="text-[9px] font-mono uppercase text-muted-foreground">Execution</p>
+                    <p className="text-[9px] font-mono uppercase text-text-muted">Execution</p>
                   </div>
-                  <div className="p-2 rounded-lg bg-stone-50 dark:bg-background border border-border/60">
+                  <div className="p-2 rounded-lg bg-surface-secondary/70 border border-border/60">
                     <p className="text-sm sm:text-base font-bold text-accent font-display">154+</p>
-                    <p className="text-[9px] font-mono uppercase text-muted-foreground">QC Checks</p>
+                    <p className="text-[9px] font-mono uppercase text-text-muted">QC Checks</p>
                   </div>
                 </div>
               </div>
@@ -417,7 +417,7 @@ export function ContactPage() {
       {/* =========================================================================
           FREQUENTLY ASKED QUESTIONS SECTION
           ========================================================================= */}
-      <section className="py-12 sm:py-16 bg-white dark:bg-background border-t border-border">
+      <section className="py-12 sm:py-16 bg-background border-t border-border">
         <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
             <div>
@@ -443,8 +443,8 @@ export function ContactPage() {
                   className={cn(
                     "rounded-xl border transition-all duration-200 overflow-hidden self-start h-fit w-full",
                     isOpen
-                      ? "border-accent/50 bg-[#FBF9F6] dark:bg-card shadow-xs"
-                      : "border-border bg-stone-50/70 dark:bg-card/50 hover:border-accent/30 hover:bg-stone-50 dark:hover:bg-card"
+                      ? "border-accent/50 bg-surface-elevated shadow-xs"
+                      : "border-border bg-surface hover:border-accent/40 hover:bg-surface-elevated"
                   )}
                 >
                   <button
@@ -464,8 +464,8 @@ export function ContactPage() {
                       className={cn(
                         "size-6 rounded-full flex items-center justify-center shrink-0 border transition-all duration-200",
                         isOpen
-                          ? "bg-accent text-white border-accent rotate-180"
-                          : "border-border text-stone-500 bg-white dark:bg-stone-900"
+                          ? "bg-accent text-accent-foreground border-accent rotate-180"
+                          : "border-border text-text-muted bg-surface-elevated"
                       )}
                     >
                       <ChevronDown className="size-3.5" />
@@ -473,8 +473,8 @@ export function ContactPage() {
                   </button>
                   {isOpen && (
                     <div className="px-4 pb-4 pt-0 animate-in fade-in slide-in-from-top-1 duration-200">
-                      <div className="pt-2.5 border-t border-border/80">
-                        <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed font-normal">
+                      <div className="pt-2.5 border-t border-divider">
+                        <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-normal">
                           {faq.a}
                         </p>
                       </div>
@@ -498,8 +498,8 @@ export function ContactPage() {
                     className={cn(
                       "rounded-xl border transition-all duration-200 overflow-hidden self-start h-fit w-full",
                       isOpen
-                        ? "border-accent/50 bg-[#FBF9F6] dark:bg-card shadow-xs"
-                        : "border-border bg-stone-50/70 dark:bg-card/50 hover:border-accent/30 hover:bg-stone-50 dark:hover:bg-card"
+                        ? "border-accent/50 bg-surface-elevated shadow-xs"
+                        : "border-border bg-surface hover:border-accent/40 hover:bg-surface-elevated"
                     )}
                   >
                     <button
@@ -519,8 +519,8 @@ export function ContactPage() {
                         className={cn(
                           "size-6 rounded-full flex items-center justify-center shrink-0 border transition-all duration-200",
                           isOpen
-                            ? "bg-accent text-white border-accent rotate-180"
-                            : "border-border text-stone-500 bg-white dark:bg-stone-900"
+                            ? "bg-accent text-accent-foreground border-accent rotate-180"
+                            : "border-border text-text-muted bg-surface-elevated"
                         )}
                       >
                         <ChevronDown className="size-3.5" />
@@ -528,8 +528,8 @@ export function ContactPage() {
                     </button>
                     {isOpen && (
                       <div className="px-4 pb-4 sm:px-4.5 sm:pb-4.5 pt-0 animate-in fade-in slide-in-from-top-1 duration-200">
-                        <div className="pt-2.5 border-t border-border/80">
-                          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed font-normal">
+                        <div className="pt-2.5 border-t border-divider">
+                          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-normal">
                             {faq.a}
                           </p>
                         </div>
@@ -551,8 +551,8 @@ export function ContactPage() {
                     className={cn(
                       "rounded-xl border transition-all duration-200 overflow-hidden self-start h-fit w-full",
                       isOpen
-                        ? "border-accent/50 bg-[#FBF9F6] dark:bg-card shadow-xs"
-                        : "border-border bg-stone-50/70 dark:bg-card/50 hover:border-accent/30 hover:bg-stone-50 dark:hover:bg-card"
+                        ? "border-accent/50 bg-surface-elevated shadow-xs"
+                        : "border-border bg-surface hover:border-accent/40 hover:bg-surface-elevated"
                     )}
                   >
                     <button
@@ -572,8 +572,8 @@ export function ContactPage() {
                         className={cn(
                           "size-6 rounded-full flex items-center justify-center shrink-0 border transition-all duration-200",
                           isOpen
-                            ? "bg-accent text-white border-accent rotate-180"
-                            : "border-border text-stone-500 bg-white dark:bg-stone-900"
+                            ? "bg-accent text-accent-foreground border-accent rotate-180"
+                            : "border-border text-text-muted bg-surface-elevated"
                         )}
                       >
                         <ChevronDown className="size-3.5" />
@@ -581,8 +581,8 @@ export function ContactPage() {
                     </button>
                     {isOpen && (
                       <div className="px-4 pb-4 sm:px-4.5 sm:pb-4.5 pt-0 animate-in fade-in slide-in-from-top-1 duration-200">
-                        <div className="pt-2.5 border-t border-border/80">
-                          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed font-normal">
+                        <div className="pt-2.5 border-t border-divider">
+                          <p className="text-xs sm:text-sm text-text-secondary leading-relaxed font-normal">
                             {faq.a}
                           </p>
                         </div>

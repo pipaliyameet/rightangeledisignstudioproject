@@ -752,7 +752,7 @@ function ServicesControlPage() {
             </div>
 
             <form onSubmit={handleSaveService} className="space-y-4">
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="col-span-1">
                   <label className="text-xs font-mono uppercase tracking-wider text-muted-foreground font-medium block mb-1">
                     Number

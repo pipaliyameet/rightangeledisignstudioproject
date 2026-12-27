@@ -297,8 +297,8 @@ export function DriveReelPickerModal({
         </DialogHeader>
 
         {/* Search & Actions Bar */}
-        <div className="p-4 py-3 border-b border-border bg-secondary/20 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-[200px]">
+        <div className="p-3.5 sm:p-4 sm:py-3 border-b border-border bg-secondary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="relative flex-1 min-w-0 sm:min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
             <Input
               value={search}
@@ -322,7 +322,7 @@ export function DriveReelPickerModal({
               size="sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="h-8 text-xs gap-1.5 cursor-pointer border-accent/40 bg-accent/10 text-accent hover:bg-accent hover:text-white"
+              className="h-9 sm:h-8 flex-1 sm:flex-initial text-xs gap-1.5 cursor-pointer border-accent/40 bg-accent/10 text-accent hover:bg-accent hover:text-accent-foreground"
             >
               <UploadCloud className={`size-3.5 ${isUploading ? "animate-spin" : ""}`} />
               <span>{isUploading ? "Uploading..." : "Upload New Reel"}</span>

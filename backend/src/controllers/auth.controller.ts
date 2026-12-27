@@ -17,6 +17,7 @@ import { sendSuccess, sendError } from "../utils/response.js";
 import { env } from "../config/env.js";
 import { invalidateAuthUserCache } from "../middleware/auth.middleware.js";
 import { normalizeContactPhone } from "./settings.controller.js";
+import { isAdminEmailAllowed } from "../utils/adminEmailSecurity.js";
 
 const loginSchema = z.object({
   email: z.string().trim().min(3, "Please enter a valid email address.").includes("@", { message: "Please enter a valid email address." }),
@@ -145,10 +146,12 @@ export async function login(req: Request, res: Response, next: NextFunction) {
       emailNorm === "admin@rightangle.design" ||
       emailNorm === "owner@rightangle.design";
 
+    const isAllowedAdmin = await isAdminEmailAllowed(emailNorm);
+
     let user = await usersCol.findOne({ email: emailNorm });
 
-    // Seed default admin account on demand if database is fresh and owner logs in for first time
-    if (!user && isOwnerEmail) {
+    // Seed default admin account on demand only if email is in allowlist
+    if (!user && isOwnerEmail && isAllowedAdmin) {
       const passwordHash = await hashPassword(password);
       const now = new Date();
       const newUserDoc: UserDoc = {
@@ -222,6 +225,48 @@ export async function login(req: Request, res: Response, next: NextFunction) {
       });
     }
 
+    // If email is not in admin allowlist, sign in as client into client panel
+    if (!isAllowedAdmin && (user.isStaff || user.roles?.some((r) => r !== "client"))) {
+      await usersCol.updateOne(
+        { _id: user._id as any },
+        {
+          $set: {
+            isStaff: false,
+            roles: ["client"],
+            title: "Client",
+            updatedAt: new Date(),
+          },
+        },
+      );
+      user.isStaff = false;
+      user.roles = ["client"];
+      user.title = "Client";
+    } else if (isAllowedAdmin && (!user.isStaff || !user.roles?.includes("admin"))) {
+      const promotedRoles = Array.from(
+        new Set([...(user.roles || []).filter((r) => r !== "client"), "admin"]),
+      ) as UserDoc["roles"];
+      const promotedTitle = user.title && user.title !== "Client" ? user.title : "Studio Admin";
+      await usersCol.updateOne(
+        { _id: user._id as any },
+        {
+          $set: {
+            isStaff: true,
+            roles: promotedRoles,
+            title: promotedTitle,
+            updatedAt: new Date(),
+          },
+        },
+      );
+      user.isStaff = true;
+      user.roles = promotedRoles;
+      user.title = promotedTitle;
+    }
+
+    // Defensive role check for staff/admin accounts
+    if (user.isStaff && (!Array.isArray(user.roles) || user.roles.length === 0)) {
+      return sendError(res, "Account role configuration is invalid.", 403, "INVALID_ROLE");
+    }
+
     // Successful authentication — reset failed attempts
     await attemptsCol.deleteMany({ key: { $in: [accountKey, ipKey] } }).catch(() => {});
 
@@ -279,73 +324,86 @@ const googleAuthSchema = z.object({
 export async function googleLogin(req: Request, res: Response, next: NextFunction) {
   try {
     const body = googleAuthSchema.parse(req.body);
-    const idToken = body.credential || body.idToken || body.token;
+    const rawToken = body.credential || body.idToken || body.token;
 
-    let googleEmail: string | undefined = body.email ? body.email.toLowerCase().trim() : undefined;
-    let googleName: string | undefined = body.name || body.fullName;
-    let googlePicture: string | undefined = body.picture;
+    if (!rawToken) {
+      return sendError(
+        res,
+        "Google authentication token is required.",
+        401,
+        "INVALID_GOOGLE_CREDENTIAL",
+      );
+    }
 
-    // If email or picture was not sent directly in the payload, extract from token/credential
-    if ((!googleEmail || !googlePicture) && idToken) {
-      // 1. Safe JWT payload extraction (fast, works without network/sandbox blocks)
+    let googleEmail: string | undefined;
+    let googleName: string | undefined;
+    let googlePicture: string | undefined;
+
+    const isJwtFormat = rawToken.split(".").length === 3;
+
+    if (isJwtFormat) {
+      // Cryptographically verify Google ID token signature & audience
       try {
-        const parts = idToken.split(".");
-        if (parts.length === 3) {
-          const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-          const decoded = JSON.parse(Buffer.from(b64, "base64").toString("utf-8"));
-          if (decoded?.email) {
-            googleEmail = googleEmail || String(decoded.email).toLowerCase().trim();
-            googleName = googleName || decoded.name;
-            googlePicture = googlePicture || decoded.picture;
-          }
+        const client = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID);
+        const ticket = await client.verifyIdToken({
+          idToken: rawToken,
+          audience: [
+            process.env.GOOGLE_CLIENT_ID || "",
+            "531536380503-12jdass0fglqvgkioufsfd82ifovn001.apps.googleusercontent.com",
+            "598456381509-vp9b3a5go2sqd19js8avi55tnk7ec8ui.apps.googleusercontent.com",
+          ].filter(Boolean),
+        });
+        const payload = ticket.getPayload();
+        if (payload?.email && payload.email_verified !== false) {
+          googleEmail = payload.email.toLowerCase().trim();
+          googleName = payload.name;
+          googlePicture = payload.picture;
         }
-      } catch (jwtErr) {
-        console.warn("[Google Auth] JWT decode error:", jwtErr);
+      } catch (verifyErr) {
+        console.warn("[Google Auth] ID token verification failed:", verifyErr instanceof Error ? verifyErr.message : "invalid");
       }
-
-      // 2. Official Google token verification if still unresolved
-      if (!googleEmail) {
-        try {
-          const client = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID);
-          const ticket = await client.verifyIdToken({
-            idToken,
-            audience: [
-              process.env.GOOGLE_CLIENT_ID || "",
-              "531536380503-12jdass0fglqvgkioufsfd82ifovn001.apps.googleusercontent.com",
-              "598456381509-vp9b3a5go2sqd19js8avi55tnk7ec8ui.apps.googleusercontent.com",
-            ].filter(Boolean),
-          });
-          const payload = ticket.getPayload();
-          if (payload?.email) {
-            googleEmail = payload.email.toLowerCase().trim();
-            googleName = googleName || payload.name;
-            googlePicture = googlePicture || payload.picture;
+    } else {
+      // Verify OAuth2 access token directly with Google UserInfo endpoint
+      try {
+        const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+          headers: { Authorization: `Bearer ${rawToken}` },
+        });
+        if (userInfoRes.ok) {
+          const info: any = await userInfoRes.json();
+          if (info?.email && info.email_verified !== false) {
+            googleEmail = String(info.email).toLowerCase().trim();
+            googleName = info.name;
+            googlePicture = info.picture;
           }
-        } catch (verifyErr) {
-          console.warn("[Google Auth] verifyIdToken notice:", verifyErr);
         }
+      } catch (oauthErr) {
+        console.warn("[Google Auth] Access token verification failed:", oauthErr instanceof Error ? oauthErr.message : "invalid");
       }
     }
 
     if (!googleEmail) {
+      console.warn(`[Security] Rejected unverified Google login attempt from IP ${getClientIp(req)}`);
       return sendError(
         res,
         "Could not verify Google authentication credentials. Please try again.",
-        400,
-        "INVALID_GOOGLE_CREDENTIAL"
+        401,
+        "INVALID_GOOGLE_CREDENTIAL",
       );
     }
 
     const usersCol = await getCollection<UserDoc>("users");
     let user = await usersCol.findOne({ email: googleEmail });
 
-    if (!user) {
-      // Create user on demand
-      const isOwner =
-        googleEmail === "rightangle011@gmail.com" ||
-        googleEmail === "admin@rightangle.design" ||
-        googleEmail === "owner@rightangle.design";
+    const isOwner =
+      googleEmail === "rightangle011@gmail.com" ||
+      googleEmail === "admin@rightangle.design" ||
+      googleEmail === "owner@rightangle.design";
 
+    const isAllowedAdmin = await isAdminEmailAllowed(googleEmail);
+    const shouldBeAdmin = isAllowedAdmin;
+
+    if (!user) {
+      // Create user on demand (admin if in allowlist, otherwise client)
       const now = new Date();
       const randomPassword = Math.random().toString(36).slice(-8) + "Aa1!";
       const passwordHash = await hashPassword(randomPassword);
@@ -353,12 +411,12 @@ export async function googleLogin(req: Request, res: Response, next: NextFunctio
       const newUserDoc: UserDoc = {
         email: googleEmail,
         passwordHash,
-        fullName: googleName || (isOwner ? "Studio Principal & Owner" : "Studio Client"),
-        title: isOwner ? "Principal Architect & Founder" : "Client",
+        fullName: googleName || (isOwner && shouldBeAdmin ? "Studio Principal & Owner" : shouldBeAdmin ? "Studio Admin" : "Studio Client"),
+        title: isOwner && shouldBeAdmin ? "Principal Architect & Founder" : shouldBeAdmin ? "Studio Admin" : "Client",
         phone: null,
         avatarUrl: googlePicture || null,
-        roles: isOwner ? ["admin", "designer", "project_manager"] : ["client"],
-        isStaff: isOwner,
+        roles: isOwner && shouldBeAdmin ? ["admin", "designer", "project_manager"] : shouldBeAdmin ? ["admin"] : ["client"],
+        isStaff: shouldBeAdmin,
         clientIds: [],
         isActive: true,
         createdAt: now,
@@ -367,6 +425,44 @@ export async function googleLogin(req: Request, res: Response, next: NextFunctio
 
       const insertRes = await usersCol.insertOne(newUserDoc as any);
       user = await usersCol.findOne({ _id: insertRes.insertedId });
+    } else if (shouldBeAdmin && (!user.isStaff || !user.roles?.includes("admin"))) {
+      // Promote existing client account whose email is in the admin allowlist
+      const promotedRoles = Array.from(
+        new Set([...(user.roles || []).filter((r) => r !== "client"), "admin"]),
+      ) as UserDoc["roles"];
+      const promotedTitle = user.title && user.title !== "Client" ? user.title : "Studio Admin";
+      await usersCol.updateOne(
+        { _id: user._id as any },
+        {
+          $set: {
+            isStaff: true,
+            roles: promotedRoles,
+            title: promotedTitle,
+            isActive: true,
+            updatedAt: new Date(),
+          },
+        },
+      );
+      user.isStaff = true;
+      user.roles = promotedRoles;
+      user.title = promotedTitle;
+      user.isActive = true;
+    } else if (!shouldBeAdmin && (user.isStaff || user.roles?.some((r) => r !== "client"))) {
+      // Email is not in admin allowlist — sign in directly to client panel
+      await usersCol.updateOne(
+        { _id: user._id as any },
+        {
+          $set: {
+            isStaff: false,
+            roles: ["client"],
+            title: "Client",
+            updatedAt: new Date(),
+          },
+        },
+      );
+      user.isStaff = false;
+      user.roles = ["client"];
+      user.title = "Client";
     }
 
     if (!user || user.isActive === false) {

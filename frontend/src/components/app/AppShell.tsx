@@ -23,7 +23,6 @@ import { cn } from "@/lib/utils";
 import { AppSidebar } from "./AppSidebar";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 import { QuickActionModal, type QuickActionType } from "./QuickActionModal";
-import { INITIAL_NOTIFICATIONS } from "@/lib/studio-mock-data";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { UserAvatar } from "./UserAvatar";
 import {
@@ -64,7 +63,7 @@ export function AppShell({
     type: "project",
   });
 
-  const unreadNotifs = INITIAL_NOTIFICATIONS.filter((n) => !(n.is_read ?? n.read));
+  const unreadNotifs: Array<{ id: string; title: string; is_read?: boolean; read?: boolean }> = [];
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
@@ -74,6 +73,21 @@ export function AppShell({
       navigate({ to: "/profile" });
     }
   }, [session, navigate]);
+
+  // Lock background scroll and close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   async function handleConfirmSignOut() {
     try {
@@ -104,34 +118,42 @@ export function AppShell({
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm md:hidden animate-in fade-in"
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs md:hidden animate-in fade-in duration-200 motion-reduce:animate-none"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
-      {/* Mobile Drawer (clean full-width sidebar inside 72-unit drawer; completely hidden when closed) */}
+      {/* Mobile Navigation Drawer */}
       <div
+        role="dialog"
+        aria-modal={mobileMenuOpen ? "true" : undefined}
+        aria-label="Studio Navigation"
         aria-hidden={!mobileMenuOpen}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] flex flex-col overflow-hidden bg-card border-r border-border transition-all duration-300 md:hidden shadow-2xl",
+          "fixed inset-y-0 left-0 z-50 w-[clamp(272px,84vw,380px)] max-w-[calc(100vw-2.25rem)] h-[100dvh] flex flex-col overflow-hidden bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out motion-reduce:transition-none md:hidden shadow-2xl",
           mobileMenuOpen ? "translate-x-0 visible" : "-translate-x-full invisible pointer-events-none",
         )}
       >
-        <div className="flex h-14 sm:h-16 items-center justify-between border-b border-border px-4 shrink-0">
+        <div className="flex h-14 sm:h-16 items-center justify-between gap-3 border-b border-sidebar-border bg-surface-elevated px-4 shrink-0">
           <Link
             to="/studio/website"
-            className="flex items-center gap-2 min-w-0"
+            className="flex items-center min-w-0 shrink"
             onClick={() => setMobileMenuOpen(false)}
           >
-            <BrandLogo variant="horizontal" size="xs" />
+            <BrandLogo
+              variant="horizontal"
+              size="xs"
+              className="min-w-0 [&_span]:max-[360px]:text-[10.5px] [&_span]:max-[360px]:tracking-[0.08em]"
+            />
           </Link>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(false)}
-            className="rounded p-1.5 text-muted-foreground hover:bg-muted cursor-pointer"
+            className="flex size-10 shrink-0 items-center justify-center rounded-md text-foreground/80 hover:bg-surface-secondary hover:text-foreground transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="Close navigation menu"
           >
-            <X className="h-5 w-5" />
+            <X className="size-5" />
           </button>
         </div>
         <div className="flex-1 min-h-0 overflow-hidden">
@@ -153,7 +175,7 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded p-1.5 text-foreground hover:bg-muted md:hidden cursor-pointer shrink-0"
+              className="flex size-10 items-center justify-center rounded-md text-foreground hover:bg-muted md:hidden cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
@@ -168,7 +190,11 @@ export function AppShell({
             {/* Notification Center Trigger */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="relative rounded p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer">
+                <button
+                  type="button"
+                  aria-label="Notifications"
+                  className="relative flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+                >
                   <Bell className="h-4 w-4" />
                   {unreadNotifs.length > 0 && (
                     <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
@@ -191,24 +217,21 @@ export function AppShell({
                   </Link>
                 </div>
                 <div className="max-h-72 overflow-y-auto divide-y divide-border">
-                  {INITIAL_NOTIFICATIONS.slice(0, 4).map((n) => (
-                    <Link
-                      key={n.id}
-                      to={(n.link || n.action_url || "/studio") as never}
-                      className={cn(
-                        "block p-3 text-xs transition-colors hover:bg-muted/50",
-                        !(n.is_read ?? n.read) && "bg-accent/5 font-medium",
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-foreground">{n.title}</span>
-                        <span className="text-[10px] text-muted-foreground">{n.timestamp}</span>
-                      </div>
-                      <p className="mt-1 text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
-                        {n.description}
-                      </p>
-                    </Link>
-                  ))}
+                  {unreadNotifs.length === 0 ? (
+                    <p className="p-4 text-center text-xs text-muted-foreground">No new notifications</p>
+                  ) : (
+                    unreadNotifs.slice(0, 4).map((n) => (
+                      <Link
+                        key={n.id}
+                        to="/studio/notifications"
+                        className="block p-3 text-xs transition-colors hover:bg-muted/50 bg-accent/5 font-medium"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-foreground">{n.title}</span>
+                        </div>
+                      </Link>
+                    ))
+                  )}
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -238,7 +261,15 @@ export function AppShell({
                       {session?.fullName || "Studio Owner"}
                     </p>
                     <p className="text-[10px] text-muted-foreground mt-0.5">
-                      {session?.title || (session?.isStaff ? "Studio Principal" : "Studio Member")}
+                      {session?.roles?.includes("admin")
+                        ? session?.title && session.title.toLowerCase() !== "client"
+                          ? session.title
+                          : "Admin"
+                        : session?.isStaff
+                          ? session?.title && session.title.toLowerCase() !== "client"
+                            ? session.title
+                            : "Studio Staff"
+                          : session?.title || "Client"}
                     </p>
                   </div>
                 </button>
@@ -252,7 +283,11 @@ export function AppShell({
                     <p className="text-[10px] text-muted-foreground truncate">{session.email}</p>
                   )}
                   <span className="inline-block mt-1 text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent border border-accent/30 font-semibold">
-                    {session?.title || (session?.isStaff ? "Studio Principal" : "Studio Member")}
+                    {session?.roles?.includes("admin")
+                      ? "Admin"
+                      : session?.isStaff
+                        ? "Staff"
+                        : "Client"}
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -269,7 +304,7 @@ export function AppShell({
         </header>
 
         {/* Workspace Body */}
-        <main className="flex-1 px-3.5 py-5 pb-10 sm:px-8 sm:py-8 max-w-[1600px] w-full mx-auto min-w-0">
+        <main className="flex-1 px-3.5 py-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8 max-w-[1600px] w-full mx-auto min-w-0">
           {children}
         </main>
       </div>

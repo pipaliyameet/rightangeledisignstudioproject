@@ -85,15 +85,43 @@ export async function listProjects(req: Request, res: Response, next: NextFuncti
     const projectsCol = await getCollection<ProjectDoc>("projects");
     const { status, clientId, search } = req.query;
 
-    let query: any = {};
-    if (status && status !== "all") {
+    const query: any = {};
+    if (typeof status === "string" && status !== "all") {
       query.status = status;
     }
-    if (clientId) {
-      query.clientId = clientId;
+
+    // Strict client isolation: non-staff users may only list their own allocated projects
+    if (!req.user?.isStaff) {
+      const clientsCol = await getCollection<ClientDoc>("clients");
+      const userClientIds = req.user?.clientIds || [];
+      const clientDocs = await clientsCol
+        .find({
+          $or: [
+            { userId: req.user?.id },
+            ...(req.user?.email ? [{ email: req.user.email.toLowerCase() }] : []),
+            ...(userClientIds.length > 0
+              ? [{ _id: { $in: userClientIds.map((id) => (ObjectId.isValid(id) ? new ObjectId(id) : id)) } }]
+              : []),
+          ],
+        })
+        .toArray();
+      const allowedIds = Array.from(
+        new Set([
+          ...userClientIds.map(String),
+          ...clientDocs.map((c) => String(c._id)),
+        ]),
+      );
+      if (allowedIds.length === 0) {
+        return sendSuccess(res, []);
+      }
+      query.clientId = { $in: allowedIds };
+    } else if (typeof clientId === "string" && clientId.trim()) {
+      query.clientId = clientId.trim();
     }
-    if (search) {
-      const regex = new RegExp(String(search), "i");
+
+    if (typeof search === "string" && search.trim()) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
       query.$or = [{ title: regex }, { code: regex }, { clientName: regex }, { locationCity: regex }];
     }
 
@@ -499,16 +527,47 @@ export async function createApproval(req: Request, res: Response, next: NextFunc
 
 export async function updateApproval(req: Request, res: Response, next: NextFunction) {
   try {
-    const { approvalId } = req.params;
+    const { id, approvalId } = req.params;
     const approvalsCol = await getCollection<ApprovalDoc>("approvals");
+    const projectsCol = await getCollection<ProjectDoc>("projects");
+
+    const project = await projectsCol.findOne(resolveQuery(id));
+    if (!project) {
+      return sendError(res, "Project not found.", 404, "NOT_FOUND");
+    }
+
     const query = ObjectId.isValid(approvalId) ? { _id: new ObjectId(approvalId) } : { _id: approvalId };
-    const updates: any = { ...req.body, updatedAt: new Date() };
+    const existing = await approvalsCol.findOne(query as any);
+    if (!existing) {
+      return sendError(res, "Approval not found.", 404, "NOT_FOUND");
+    }
+
+    // Ensure the approval belongs to the authorized project
+    const pId = String(project._id);
+    if (String(existing.projectId) !== pId && String(existing.projectId) !== id) {
+      return sendError(res, "Access denied to this approval.", 403, "FORBIDDEN");
+    }
+
+    const updates: Record<string, any> = { updatedAt: new Date() };
+    if (req.user?.isStaff) {
+      for (const field of ["title", "description", "status", "notes", "dueDate"] as const) {
+        if (req.body?.[field] !== undefined) updates[field] = req.body[field];
+      }
+    } else {
+      // Clients may only set decision status & notes
+      if (req.body?.status === "approved" || req.body?.status === "changes_requested") {
+        updates.status = req.body.status;
+      }
+      if (typeof req.body?.notes === "string") {
+        updates.notes = req.body.notes.slice(0, 2000);
+      }
+    }
+
     if (updates.status === "approved" || updates.status === "changes_requested") {
       updates.decidedAt = new Date();
       updates.decidedByName = req.user?.fullName || "Studio";
     }
-    delete updates._id;
-    delete updates.id;
+
     const result = await approvalsCol.findOneAndUpdate(query as any, { $set: updates }, { returnDocument: "after" });
     return sendSuccess(res, result, "Approval updated.");
   } catch (err) {

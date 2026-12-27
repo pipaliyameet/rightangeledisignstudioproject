@@ -4,3 +4,6 @@ dist
 .env*
 !backend/.env.example
 *.log
+*.mov
+*.mp4
+Screen Recording*

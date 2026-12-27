@@ -23,6 +23,13 @@ export const favoriteService = {
     } catch {}
   },
 
+  clearLocalFavorites() {
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.removeItem(LOCAL_FAVORITES_KEY);
+    } catch {}
+  },
+
   async getFavorites(): Promise<FavoriteItem[]> {
     try {
       const data = await api.get<FavoriteItem[]>("/favorites");

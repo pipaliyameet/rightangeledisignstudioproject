@@ -304,7 +304,7 @@ function CustomerHomepageControllerPage() {
           actions={
             <div className="flex flex-wrap items-center gap-3">
               {/* Toggle Mode: Section Editor vs Customer Preview */}
-              <div className="flex items-center gap-2 bg-stone-100 dark:bg-stone-900 border border-border px-3 py-1.5 rounded-md">
+              <div className="flex items-center gap-2 bg-surface-secondary border border-border px-3 py-1.5 rounded-md">
                 <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   {editMode ? <Sliders className="size-3 text-accent" /> : <Eye className="size-3 text-accent" />}
                   {editMode ? "Section Edit Mode" : "Customer Preview"}
@@ -319,11 +319,11 @@ function CustomerHomepageControllerPage() {
 
               {/* Status Badge */}
               {hasUnsavedChanges ? (
-                <Badge variant="outline" className="text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-300">
+                <Badge variant="outline" className="text-warning bg-warning/10 border-warning/30">
                   Unpublished Changes
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300">
+                <Badge variant="outline" className="text-success bg-success/10 border-success/30">
                   <Check className="size-3 mr-1" /> All Live
                 </Badge>
               )}
@@ -355,7 +355,7 @@ function CustomerHomepageControllerPage() {
           <button
             onClick={() => setActiveSectionTab("all")}
             className={cn(
-              "px-3 py-1.5 rounded-md font-mono transition-colors shrink-0 cursor-pointer",
+              "min-h-[38px] px-3 py-1.5 rounded-md font-mono transition-colors shrink-0 cursor-pointer",
               activeSectionTab === "all"
                 ? "bg-accent/15 text-accent font-semibold border border-accent/30"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -1060,7 +1060,7 @@ function CustomerHomepageControllerPage() {
             </div>
 
             {/* Simulated Offerings Section */}
-            <div className="p-8 bg-[#FBF9F6] dark:bg-card/40 border-t border-border">
+            <div className="p-8 bg-surface border-t border-border">
               <div className="text-center max-w-2xl mx-auto mb-6">
                 <p className="text-[10px] font-mono tracking-widest uppercase text-accent font-semibold">
                   YOUR HOME, ENDLESS POSSIBILITIES
@@ -1071,7 +1071,7 @@ function CustomerHomepageControllerPage() {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {offerings.map((item, idx) => (
-                  <div key={idx} className="bg-white dark:bg-card rounded-xl overflow-hidden border border-border shadow-xs">
+                  <div key={idx} className="bg-surface-elevated rounded-xl overflow-hidden border border-border shadow-xs">
                     <div className="aspect-[4/3] bg-stone">
                       <DriveImage src={item.image} alt={item.title} className="size-full object-cover" />
                     </div>
@@ -1090,7 +1090,7 @@ function CustomerHomepageControllerPage() {
             </div>
 
             {/* Simulated Bento Ideas */}
-            <div className="p-8 bg-[#FBF9F6] dark:bg-card/40 border-t border-border">
+            <div className="p-8 bg-surface border-t border-border">
               <div className="text-center max-w-2xl mx-auto mb-6">
                 <p className="text-[10px] font-mono tracking-widest uppercase text-accent font-semibold">DESIGN IDEAS</p>
                 <h3 className="font-display text-2xl text-foreground font-light mt-1">
@@ -1578,7 +1578,7 @@ function CustomerHomepageControllerPage() {
 
             {processForm && (
               <div className="space-y-3 py-2">
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="text-xs font-mono text-muted-foreground uppercase">Step No.</label>
                     <Input

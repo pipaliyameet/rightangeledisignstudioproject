@@ -141,50 +141,64 @@ export async function listClientLogins(req: Request, res: Response, next: NextFu
     const usersCol = await getCollection<UserDoc>("users");
     const favoritesCol = await getCollection<FavoriteDoc>("favorites");
 
-    // Fetch all users who are registered clients (non-staff)
-    const clientUsers = await usersCol
-      .find({
-        $or: [
-          { isStaff: false },
-          { roles: "client" },
-          { role: "client" as any },
-        ],
-      })
-      .sort({ lastLoginAt: -1, createdAt: -1 })
-      .toArray();
+    // Fetch all users who are registered clients (non-staff) and all favorite owner refs in 2 parallel queries
+    const [clientUsers, allFavoriteRefs] = await Promise.all([
+      usersCol
+        .find({
+          $or: [
+            { isStaff: false },
+            { roles: "client" },
+            { role: "client" as any },
+          ],
+        })
+        .project({ passwordHash: 0 })
+        .sort({ lastLoginAt: -1, createdAt: -1 })
+        .toArray(),
+      favoritesCol
+        .find({})
+        .project({ userId: 1, userEmail: 1 })
+        .toArray(),
+    ]);
 
-    // Enrich with their favorites count and details
-    const clientsWithLogins = await Promise.all(
-      clientUsers.map(async (u) => {
-        const userIdStr = String(u._id);
-        const userEmail = (u.email || "").toLowerCase();
+    const favCountByUserId = new Map<string, number>();
+    const favCountByEmail = new Map<string, number>();
+    for (const fav of allFavoriteRefs) {
+      if (fav.userId) {
+        const uid = String(fav.userId);
+        favCountByUserId.set(uid, (favCountByUserId.get(uid) || 0) + 1);
+      }
+      if (fav.userEmail) {
+        const em = String(fav.userEmail).toLowerCase();
+        favCountByEmail.set(em, (favCountByEmail.get(em) || 0) + 1);
+      }
+    }
 
-        const userFavorites = await favoritesCol
-          .find({
-            $or: [{ userId: userIdStr }, { userEmail }],
-          })
-          .sort({ createdAt: -1 } as any)
-          .toArray();
+    const clientsWithLogins = clientUsers.map((u) => {
+      const userIdStr = String(u._id);
+      const userEmail = (u.email || "").toLowerCase();
+      const favoritesCount = Math.max(
+        favCountByUserId.get(userIdStr) || 0,
+        userEmail ? favCountByEmail.get(userEmail) || 0 : 0,
+      );
 
-        return {
-          id: userIdStr,
-          _id: userIdStr,
-          fullName: u.fullName || "Studio Client",
-          email: u.email,
-          avatarUrl: u.avatarUrl || null,
-          phone: u.phone || null,
-          title: u.title || "Active Client",
-          role: "client",
-          isStaff: false,
-          loginMethod: u.loginMethod || (u.avatarUrl?.includes("googleusercontent") ? "google" : "email"),
-          lastLoginAt: u.lastLoginAt || u.updatedAt || u.createdAt,
-          createdAt: u.createdAt,
-          loginCount: u.loginCount || 1,
-          favoritesCount: userFavorites.length,
-          favorites: [],
-        };
-      })
-    );
+      return {
+        id: userIdStr,
+        _id: userIdStr,
+        fullName: u.fullName || "Studio Client",
+        email: u.email,
+        avatarUrl: u.avatarUrl || null,
+        phone: u.phone || null,
+        title: u.title || "Active Client",
+        role: "client",
+        isStaff: false,
+        loginMethod: u.loginMethod || (u.avatarUrl?.includes("googleusercontent") ? "google" : "email"),
+        lastLoginAt: u.lastLoginAt || u.updatedAt || u.createdAt,
+        createdAt: u.createdAt,
+        loginCount: u.loginCount || 1,
+        favoritesCount,
+        favorites: [],
+      };
+    });
 
     return sendSuccess(res, clientsWithLogins, "Client logins retrieved successfully.");
   } catch (err) {

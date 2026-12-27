@@ -228,7 +228,7 @@ export function MediaPickerModal({
                 <p className="text-[11px] mt-1">Try refining your search terms or category filter.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
                 {filteredPhotos.map((photo, idx) => {
                   const isSelected = selectedItem?.url === photo.url;
                   return (

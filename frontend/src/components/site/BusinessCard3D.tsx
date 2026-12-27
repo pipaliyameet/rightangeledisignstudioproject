@@ -280,7 +280,7 @@ export function BusinessCard3D({ className }: BusinessCard3DProps) {
     >
       {/* Ground Contact Shadow */}
       <div
-        className="card-ground-shadow absolute pointer-events-none w-[280px] sm:w-[320px] h-[140px] rounded-[50%]"
+        className="card-ground-shadow absolute pointer-events-none w-[240px] max-w-full sm:w-[320px] h-[140px] rounded-[50%]"
         style={{
           background:
             "radial-gradient(ellipse at center, rgba(20, 15, 10, 0.44) 0%, rgba(30, 20, 15, 0.16) 48%, transparent 72%)",
@@ -295,7 +295,7 @@ export function BusinessCard3D({ className }: BusinessCard3DProps) {
 
       {/* 3D Rotating Card Element */}
       <div
-        className="card-3d-element relative w-[300px] sm:w-[340px] lg:w-[370px] aspect-square"
+        className="card-3d-element relative w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[370px] aspect-square"
         style={{
           transformStyle: "preserve-3d",
           WebkitTransformStyle: "preserve-3d",

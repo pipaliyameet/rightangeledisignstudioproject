@@ -35,11 +35,13 @@ export function PublicShell({
   overlayHeader = false,
   showFloatingWhatsApp,
   hideFloatingWhatsApp,
+  hideBottomNav = false,
 }: {
   children: ReactNode;
   overlayHeader?: boolean;
   showFloatingWhatsApp?: boolean;
   hideFloatingWhatsApp?: boolean;
+  hideBottomNav?: boolean;
 }) {
   const routerState = useRouterState();
   const currentPath = routerState?.location?.pathname ?? "";
@@ -65,7 +67,7 @@ export function PublicShell({
       <SiteFooter />
 
       {/* Livspace Style Fixed Bottom Mobile Navigation Dock */}
-      <BottomMobileNav />
+      {!hideBottomNav && <BottomMobileNav />}
 
       {/* Floating Edge WhatsApp Action: ONLY on Portfolio page, not any other page */}
       {shouldRenderWhatsApp && (
@@ -74,12 +76,12 @@ export function PublicShell({
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat with Right Angle Design Studio on WhatsApp"
-          className="group fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center rounded-l-lg bg-white p-2 sm:p-2.5 shadow-[-2px_4px_14px_rgba(0,0,0,0.15)] border-y border-l border-black/10 cursor-pointer transition-shadow duration-200 hover:shadow-[-4px_6px_20px_rgba(0,0,0,0.22)] active:scale-95"
+          className="group fixed right-0 top-1/2 -translate-y-1/2 z-50 flex items-center justify-center rounded-l-lg bg-surface-elevated p-2 sm:p-2.5 shadow-[-2px_4px_14px_rgba(0,0,0,0.16)] border-y border-l border-border cursor-pointer transition-all duration-200 hover:shadow-[-4px_6px_20px_rgba(0,0,0,0.24)] hover:border-accent/50 active:scale-95"
         >
           <WhatsAppIcon className="size-6 sm:size-7 drop-shadow-xs transition-transform duration-200 group-hover:scale-110" />
 
           {/* Hover Tooltip (slides out cleanly to the left while button stays locked to screen edge) */}
-          <span className="pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-stone-900/95 text-white px-3 py-1.5 text-xs font-sans font-medium tracking-wide opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 shadow-lg">
+          <span className="pointer-events-none absolute right-full mr-3 top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-primary text-primary-foreground px-3 py-1.5 text-xs font-sans font-medium tracking-wide opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 shadow-lg">
             Chat on WhatsApp
           </span>
         </a>

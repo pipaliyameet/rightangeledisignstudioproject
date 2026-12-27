@@ -115,18 +115,16 @@ function ServicesPage() {
       const res: any = await publicService.listServices();
       return (res?.data || res || []) as ServiceItem[];
     },
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
     retry: 1,
   });
 
   const { data: settingsData } = useQuery({
     queryKey: ["site-settings"],
     queryFn: () => publicService.getSiteSettings(),
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
   const settings = (settingsData as any)?.data || settingsData || {};
@@ -142,8 +140,8 @@ function ServicesPage() {
       <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-background via-secondary/20 to-background pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24">
         {/* Subtle architectural ambient backdrop */}
         <div className="absolute inset-0 pointer-events-none opacity-40">
-          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-orange-500/10 blur-3xl" />
-          <div className="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl" />
+          <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-accent/10 blur-3xl" />
+          <div className="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-accent-secondary/10 blur-3xl" />
         </div>
 
         <div className="relative mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16">
@@ -152,8 +150,8 @@ function ServicesPage() {
             <div className="lg:col-span-7 xl:col-span-7 flex flex-col justify-center space-y-6">
               {/* Eyebrow */}
               <div className="flex items-center gap-2">
-                <span className="size-2 rounded-full bg-orange-600 dark:bg-orange-500 animate-pulse" />
-                <p className="text-xs uppercase tracking-[0.2em] font-semibold text-orange-700 dark:text-orange-400">
+                <span className="size-2 rounded-full bg-accent animate-pulse" />
+                <p className="text-xs uppercase tracking-[0.2em] font-semibold text-accent">
                   {settings.servicesEyebrow || "STUDIO DISCIPLINES & TURNKEY EXECUTION"}
                 </p>
               </div>
@@ -182,7 +180,7 @@ function ServicesPage() {
                       href={`#${anchor}`}
                       className="flex items-center gap-2.5 p-2 rounded-md hover:bg-secondary/60 transition-colors group cursor-pointer"
                     >
-                      <span className="size-1.5 rounded-full bg-orange-500 group-hover:scale-125 transition-transform shrink-0" />
+                      <span className="size-1.5 rounded-full bg-accent group-hover:scale-125 transition-transform shrink-0" />
                       <span className="font-medium group-hover:text-foreground">
                         {s.number || `0${idx + 1}`}. {s.title}
                       </span>
@@ -294,24 +292,24 @@ function ServicesPage() {
                   <h2 className="mt-2 font-display text-3xl sm:text-4xl text-foreground font-medium">
                     {service.title}
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm uppercase tracking-[0.06em] text-foreground/80 font-medium">
+                  <p className="mt-2 text-sm sm:text-base text-text-secondary font-medium leading-relaxed">
                     {service.shortDesc}
                   </p>
 
-                  <p className="mt-4 text-sm sm:text-base leading-relaxed text-foreground/85 font-normal">
+                  <p className="mt-4 text-base leading-relaxed text-foreground/90 font-normal">
                     {service.fullDesc || service.shortDesc}
                   </p>
 
                   {/* Included Deliverables */}
                   {service.deliverables && service.deliverables.length > 0 && (
-                    <div className="mt-6 border-t border-border/80 pt-6">
+                    <div className="mt-6 border-t border-divider pt-6">
                       <p className="text-xs sm:text-sm uppercase tracking-[0.06em] text-foreground font-semibold mb-3">
                         What Is Included:
                       </p>
-                      <ul className="space-y-2 text-xs sm:text-sm text-foreground/85 font-normal">
+                      <ul className="space-y-2.5 text-sm text-text-secondary font-normal">
                         {service.deliverables.map((item, incIdx) => (
                           <li key={incIdx} className="flex items-start gap-2.5">
-                            <Check className="size-3.5 text-accent shrink-0 mt-0.5" />
+                            <Check className="size-4 text-accent shrink-0 mt-0.5" />
                             <span>{item}</span>
                           </li>
                         ))}
@@ -324,17 +322,17 @@ function ServicesPage() {
                     <Link
                       to="/contact"
                       hash="consultation"
-                      className="inline-flex items-center gap-2 rounded bg-foreground px-5 py-2.5 text-xs sm:text-sm uppercase tracking-[0.08em] text-background font-semibold hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-xs sm:text-sm uppercase tracking-[0.08em] text-primary-foreground font-semibold hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer shadow-xs"
                     >
                       <span>Inquire For Project</span>
-                      <ArrowRight className="size-3" />
+                      <ArrowRight className="size-3.5" />
                     </Link>
                     <Link
                       to="/gallery"
-                      className="inline-flex items-center gap-1.5 text-xs sm:text-sm uppercase tracking-[0.08em] text-foreground hover:text-accent font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-5 py-3 text-xs sm:text-sm uppercase tracking-[0.08em] text-foreground hover:border-accent hover:text-accent font-semibold transition-colors cursor-pointer"
                     >
                       <span>View Related Works</span>
-                      <ArrowUpRight className="size-3" />
+                      <ArrowUpRight className="size-3.5" />
                     </Link>
                   </div>
                 </div>

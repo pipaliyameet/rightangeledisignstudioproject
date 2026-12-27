@@ -155,7 +155,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body className="bg-background text-foreground antialiased selection:bg-accent/30 selection:text-foreground">
+      <body className="bg-background text-foreground antialiased selection:bg-accent/25 selection:text-foreground">
         {children}
         <Scripts />
       </body>

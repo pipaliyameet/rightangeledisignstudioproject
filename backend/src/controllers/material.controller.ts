@@ -13,7 +13,8 @@ export async function listMaterials(req: Request, res: Response, next: NextFunct
   try {
     const { category } = req.query;
     const col = await getCollection<MaterialDoc>("materials");
-    const query = category && category !== "all" ? { category } : {};
+    const categoryStr = typeof category === "string" ? category.trim() : "";
+    const query = categoryStr && categoryStr !== "all" ? { category: categoryStr } : {};
     const items = await col.find(query).toArray();
     return sendSuccess(res, items.map((m) => ({ ...m, id: String(m._id) })));
   } catch (err) {
@@ -51,9 +52,25 @@ export async function updateMaterial(req: Request, res: Response, next: NextFunc
   try {
     const { id } = req.params;
     const col = await getCollection<MaterialDoc>("materials");
-    const updates = { ...req.body, updatedAt: new Date() };
-    delete updates._id;
-    delete updates.id;
+    const allowedFields = [
+      "name",
+      "category",
+      "image",
+      "driveFileId",
+      "description",
+      "provenance",
+      "vendorName",
+      "sampleLocation",
+      "costRange",
+      "projectSlug",
+      "projectTitle",
+    ] as const;
+    const updates: Record<string, any> = { updatedAt: new Date() };
+    for (const field of allowedFields) {
+      if (req.body?.[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
     const resDoc = await col.findOneAndUpdate(resolveQuery(id), { $set: updates }, { returnDocument: "after" });
     return sendSuccess(res, resDoc, "Material updated.");
   } catch (err) {

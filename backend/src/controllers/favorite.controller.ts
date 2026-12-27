@@ -39,6 +39,7 @@ export async function getFavoriteIds(req: Request, res: Response, next: NextFunc
       .find({
         $or: [{ userId: userId }, { userEmail: req.user.email.toLowerCase() }],
       })
+      .project({ photoId: 1 })
       .toArray();
 
     const ids = favorites.map((f) => f.photoId);
@@ -63,32 +64,31 @@ export async function toggleFavorite(req: Request, res: Response, next: NextFunc
     const userEmail = req.user.email.toLowerCase();
     const favoritesCol = await getCollection<FavoriteDoc>("favorites");
 
-    // Check if already favorited
-    const existing = await favoritesCol.findOne({
-      photoId: String(photoId),
+    const normalizedPhotoId = String(photoId);
+
+    // Atomically remove if already favorited to prevent concurrent double-toggle races
+    const deleted = await favoritesCol.findOneAndDelete({
+      photoId: normalizedPhotoId,
       $or: [{ userId }, { userEmail }],
     });
 
-    if (existing) {
-      // Remove favorite (unfavorite)
-      await favoritesCol.deleteOne({ _id: existing._id });
+    if (deleted) {
       const count = await favoritesCol.countDocuments({
         $or: [{ userId }, { userEmail }],
       });
       return sendSuccess(
         res,
-        { favorited: false, photoId: String(photoId), favoritesCount: count },
+        { favorited: false, photoId: normalizedPhotoId, favoritesCount: count },
         "Photo removed from favorites."
       );
     } else {
-      // Add favorite
       const now = new Date();
       const newFav: FavoriteDoc = {
         userId,
         userEmail,
-        photoId: String(photoId),
+        photoId: normalizedPhotoId,
         photo: {
-          id: String(photo?.id || photoId),
+          id: String(photo?.id || normalizedPhotoId),
           title: photo?.title || "Architectural Inspiration",
           caption: photo?.caption || "",
           category: photo?.category || "Living & Salon",
@@ -104,7 +104,11 @@ export async function toggleFavorite(req: Request, res: Response, next: NextFunc
         updatedAt: now,
       };
 
-      await favoritesCol.insertOne(newFav as any);
+      await favoritesCol.updateOne(
+        { userId, photoId: normalizedPhotoId },
+        { $setOnInsert: newFav as any },
+        { upsert: true }
+      );
       const count = await favoritesCol.countDocuments({
         $or: [{ userId }, { userEmail }],
       });

@@ -67,9 +67,8 @@ const ArchitecturalFilmsSection = lazy(() =>
 const homeQuery = queryOptions({
   queryKey: ["home-content"],
   queryFn: () => getHomeContent(),
-  staleTime: 0,
-  refetchOnMount: "always",
-  refetchOnWindowFocus: true,
+  staleTime: 60_000,
+  refetchOnWindowFocus: false,
   refetchInterval: false,
   placeholderData: (prev) => prev,
   retry: 2,
@@ -282,7 +281,7 @@ export function HomePage() {
           AUTOSCROLLING / AUTO-ADVANCING SLIDER (3-second duration)
           ========================================================================= */}
       <section
-        className="group/hero relative isolate w-full aspect-[4/5] min-h-[460px] max-h-[580px] sm:aspect-[16/10] lg:h-[calc(100vh-140px)] lg:min-h-[540px] lg:max-h-[740px] overflow-hidden flex flex-col justify-end pt-4 pb-5 sm:pb-8 select-none bg-stone-950"
+        className="group/hero relative isolate w-full aspect-[4/5] min-h-[380px] max-h-[560px] sm:aspect-[16/10] sm:min-h-[460px] lg:h-[calc(100vh-140px)] lg:min-h-[540px] lg:max-h-[740px] overflow-hidden flex flex-col justify-end pt-16 pb-5 sm:pb-8 select-none bg-stone-950"
       >
         {/* Background Images with Smooth Crossfade — only render once live CMS data is ready so no stale fallback photo flashes */}
         {rawData &&
@@ -337,10 +336,10 @@ export function HomePage() {
           {/* Main Headline with Highlight */}
           <h1
             key={`title-${currentSlide}`}
-            className="animate-in fade-in slide-in-from-bottom-3 duration-600 font-display text-2xl sm:text-4xl lg:text-6xl text-white tracking-tight font-light leading-[1.15] max-w-4xl drop-shadow-md"
+            className="animate-in fade-in slide-in-from-bottom-3 duration-600 font-display text-2xl sm:text-4xl lg:text-6xl text-[#FBFAF7] tracking-tight font-light leading-[1.15] max-w-4xl drop-shadow-md"
           >
             {activeSlide.titleLine1}{" "}
-            <span className="italic font-normal text-amber-200/95 font-serif block sm:inline">
+            <span className="italic font-normal text-[#E5C9A8] font-serif block sm:inline">
               {activeSlide.titleHighlight}
             </span>
           </h1>
@@ -348,17 +347,17 @@ export function HomePage() {
           {/* Positioning Statement */}
           <p
             key={`sub-${currentSlide}`}
-            className="animate-in fade-in slide-in-from-bottom-4 duration-700 mt-2 sm:mt-4 max-w-2xl text-xs sm:text-base leading-relaxed text-stone-200/90 font-light drop-shadow-sm line-clamp-2 sm:line-clamp-none"
+            className="animate-in fade-in slide-in-from-bottom-4 duration-700 mt-2 sm:mt-4 max-w-2xl text-xs sm:text-base leading-relaxed text-[#EAE5DC] font-light drop-shadow-sm line-clamp-2 sm:line-clamp-none"
           >
             {activeSlide.subtitle}
           </p>
 
-          {/* Centered White Pill CTA Button (Livspace Style) */}
+          {/* Centered Ivory Pill CTA Button over Hero Scrim */}
           <div className="mt-4 sm:mt-6 flex items-center justify-center">
             <Link
               to={activeSlide.ctaLink}
               hash="consultation"
-              className="inline-flex items-center justify-center bg-white text-stone-900 px-7 sm:px-9 py-2.5 sm:py-3 text-xs font-bold tracking-[0.16em] uppercase rounded-full shadow-lg hover:bg-stone-100 hover:text-black transition-all duration-200 cursor-pointer active:scale-95"
+              className="inline-flex items-center justify-center bg-[#FBFAF7] text-[#252522] px-7 sm:px-9 py-2.5 sm:py-3 text-xs font-bold tracking-[0.16em] uppercase rounded-full shadow-lg hover:bg-[#EAE5DC] hover:text-[#171816] transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>{activeSlide.ctaText}</span>
             </Link>
@@ -394,7 +393,7 @@ export function HomePage() {
         id="one-stop-shop"
         onMouseEnter={() => setOfferingsPaused(true)}
         onMouseLeave={() => setOfferingsPaused(false)}
-        className="pt-6 sm:pt-8 pb-10 sm:pb-14 bg-[#FBF9F6] dark:bg-card/40 border-b border-border/60"
+        className="pt-6 sm:pt-8 pb-10 sm:pb-14 bg-surface border-b border-divider"
       >
         <div className="mx-auto max-w-[1720px] px-4 sm:px-8 lg:px-12 xl:px-16">
           {/* Centered Eyebrow & Section Header (Livspace Reference: img2) */}
@@ -420,7 +419,7 @@ export function HomePage() {
               {offerings.map((item, idx) => (
                 <div
                   key={idx}
-                  className="w-[270px] sm:w-[320px] lg:w-[calc(25%-18px)] shrink-0 snap-start bg-white dark:bg-card rounded-2xl overflow-hidden border border-border/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col group"
+                  className="w-[calc(100vw-3rem)] max-w-[280px] sm:w-[320px] sm:max-w-none lg:w-[calc(25%-18px)] shrink-0 snap-start bg-surface-elevated rounded-2xl overflow-hidden border border-border shadow-xs hover:shadow-xl hover:border-accent/40 transition-all duration-300 flex flex-col group"
                 >
                   {/* Photo Container */}
                   <div className="relative aspect-[4/3] overflow-hidden bg-stone">
@@ -469,11 +468,11 @@ export function HomePage() {
                       <Link
                         to={item.link}
                         aria-label={`Explore ${item.title}`}
-                        className="size-8.5 rounded-full border border-border/80 flex items-center justify-center text-muted-foreground group-hover:border-accent group-hover:bg-accent group-hover:text-white transition-all cursor-pointer shadow-2xs"
+                        className="size-8.5 rounded-full border border-border flex items-center justify-center text-text-secondary group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all cursor-pointer shadow-2xs"
                       >
                         <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                       </Link>
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted">
                         Explore
                       </span>
                     </div>
@@ -841,7 +840,7 @@ export function HomePage() {
         id="delivered-homes"
         onMouseEnter={() => setDeliveredPaused(true)}
         onMouseLeave={() => setDeliveredPaused(false)}
-        className="py-10 sm:py-14 bg-[#FBF9F6] dark:bg-card/30 border-b border-border/60"
+        className="py-10 sm:py-14 bg-surface border-b border-divider"
       >
         <div className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16">
           {/* Section Header */}
@@ -863,7 +862,7 @@ export function HomePage() {
               <Link
                 to="/contact"
                 hash="consultation"
-                className="inline-flex items-center justify-center bg-stone-900 text-white dark:bg-white dark:text-stone-900 px-6 py-2.5 text-xs font-semibold tracking-[0.18em] uppercase rounded-full shadow-sm hover:bg-accent hover:text-white transition-all cursor-pointer"
+                className="inline-flex items-center justify-center bg-primary text-primary-foreground px-6 py-2.5 text-xs font-semibold tracking-[0.18em] uppercase rounded-full shadow-sm hover:bg-accent hover:text-accent-foreground transition-all cursor-pointer"
               >
                 Get Free Quote
               </Link>
@@ -879,7 +878,7 @@ export function HomePage() {
               {deliveredHomes.map((home, idx) => (
                 <div
                   key={idx}
-                  className="w-[270px] sm:w-[320px] lg:w-[calc(25%-18px)] shrink-0 snap-start group relative aspect-[3/4] rounded-2xl overflow-hidden bg-stone border border-border shadow-xs hover:shadow-2xl transition-all duration-500 cursor-pointer"
+                  className="w-[calc(100vw-3rem)] max-w-[280px] sm:w-[320px] sm:max-w-none lg:w-[calc(25%-18px)] shrink-0 snap-start group relative aspect-[3/4] rounded-2xl overflow-hidden bg-stone border border-border shadow-xs hover:shadow-2xl transition-all duration-500 cursor-pointer"
                   onClick={() =>
                     setActiveLightboxPhoto({
                       id: `delivered-${idx}`,
@@ -910,18 +909,18 @@ export function HomePage() {
                   {/* Bottom Text & Circular Arrow Link */}
                   <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
                     <div>
-                      <h3 className="font-display text-base sm:text-lg text-white font-light group-hover:text-accent transition-colors leading-snug">
+                      <h3 className="font-display text-base sm:text-lg text-[#FBFAF7] font-light group-hover:text-[#E5C9A8] transition-colors leading-snug">
                         {home.title}
                       </h3>
-                      <p className="text-xs text-stone-300 font-light mt-1 flex items-center gap-1.5 font-mono">
-                        <MapPin className="size-3 text-accent shrink-0" />
+                      <p className="text-xs text-[#EAE5DC] font-light mt-1 flex items-center gap-1.5 font-mono">
+                        <MapPin className="size-3 text-[#E5C9A8] shrink-0" />
                         <span>{home.location}</span>
-                        <span className="opacity-40">·</span>
+                        <span className="opacity-50">·</span>
                         <span>{home.area}</span>
                       </p>
                     </div>
 
-                    <div className="size-8.5 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center group-hover:bg-white group-hover:text-stone-900 transition-all shrink-0">
+                    <div className="size-8.5 rounded-full bg-white/20 backdrop-blur-md text-white flex items-center justify-center group-hover:bg-[#FBFAF7] group-hover:text-[#252522] transition-all shrink-0">
                       <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </div>
@@ -958,10 +957,10 @@ export function HomePage() {
               return (
                 <div
                   key={idx}
-                  className="bg-card/40 dark:bg-card/70 border border-border/80 rounded-2xl p-5 sm:p-6 hover:border-accent hover:shadow-lg transition-all duration-300 group flex flex-col justify-between"
+                  className="bg-surface border border-border rounded-2xl p-5 sm:p-6 hover:border-accent hover:shadow-lg transition-all duration-300 group flex flex-col justify-between"
                 >
                   <div>
-                    <div className="size-11 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent mb-4 group-hover:bg-accent group-hover:text-white transition-colors">
+                    <div className="size-11 rounded-xl bg-accent/12 border border-accent/25 flex items-center justify-center text-accent mb-4 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
                       <Icon className="size-5" />
                     </div>
                     <h3 className="font-display text-lg sm:text-xl text-foreground font-light mb-2">
@@ -984,7 +983,7 @@ export function HomePage() {
       {/* =========================================================================
           SECTION 06 — HOW IT WORKS / 4-STEP JOURNEY (Livspace Reference: Process)
           ========================================================================= */}
-      <section className="py-10 sm:py-14 bg-[#FBF9F6] dark:bg-card/40 border-b border-border/60">
+      <section className="py-10 sm:py-14 bg-surface border-b border-divider">
         <div className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
             <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-accent font-medium mb-1.5">
@@ -1004,7 +1003,7 @@ export function HomePage() {
             {processStepsList.slice(0, 4).map((step, idx) => (
               <div
                 key={idx}
-                className="bg-white dark:bg-card border border-border/80 rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:shadow-lg transition-all duration-300 relative group"
+                className="bg-surface-elevated border border-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:shadow-lg hover:border-accent/40 transition-all duration-300 relative group"
               >
                 <div>
                   <div className="font-mono text-3xl sm:text-4xl font-light text-accent/80 mb-3 group-hover:text-accent transition-colors">
@@ -1018,9 +1017,9 @@ export function HomePage() {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-border/50 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                <div className="mt-4 pt-3 border-t border-divider flex items-center justify-between text-[11px] font-mono text-text-muted">
                   <span>Phase {idx + 1}</span>
-                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  <CheckCircle2 className="size-4 text-success" />
                 </div>
               </div>
             ))}
@@ -1059,7 +1058,7 @@ export function HomePage() {
             {articles.map((art, idx) => (
               <div
                 key={idx}
-                className="bg-white dark:bg-card border border-border/80 rounded-xl overflow-hidden shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col group cursor-pointer"
+                className="bg-surface-elevated border border-border rounded-xl overflow-hidden shadow-2xs hover:shadow-xl hover:border-accent/40 transition-all duration-300 flex flex-col group cursor-pointer"
                 onClick={() =>
                   setActiveLightboxPhoto({
                     id: `art-${idx}`,

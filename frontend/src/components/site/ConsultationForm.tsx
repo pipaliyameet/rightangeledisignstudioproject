@@ -105,7 +105,7 @@ export function ConsultationForm({ className }: ConsultationFormProps) {
     return (
       <div className={cn("rounded-lg border border-border/90 bg-card p-6 sm:p-10 shadow-sm animate-in fade-in duration-300", className)}>
         <div className="mx-auto max-w-lg text-center py-6">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+          <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-success/15 border border-success/30 text-success">
             <CheckCircle2 className="size-7" />
           </div>
 
@@ -192,8 +192,8 @@ export function ConsultationForm({ className }: ConsultationFormProps) {
             onChange={handleChange}
             placeholder="e.g. Rahul Sharma"
             className={cn(
-              "w-full rounded border bg-background px-4 py-2.5 text-sm text-foreground transition-colors focus:border-accent focus:outline-none",
-              errors.name ? "border-destructive focus:border-destructive" : "border-border/80",
+              "w-full rounded border bg-input-background px-4 py-2.5 text-sm text-foreground placeholder:text-text-muted transition-colors focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:outline-none",
+              errors.name ? "border-destructive focus:border-destructive focus:ring-destructive/20" : "border-input-border",
             )}
           />
           {errors.name && (
@@ -222,8 +222,8 @@ export function ConsultationForm({ className }: ConsultationFormProps) {
             onChange={handleChange}
             placeholder="+91 98765 43210"
             className={cn(
-              "w-full rounded border bg-background px-4 py-2.5 text-sm text-foreground transition-colors focus:border-accent focus:outline-none font-mono",
-              errors.phone ? "border-destructive focus:border-destructive" : "border-border/80",
+              "w-full rounded border bg-input-background px-4 py-2.5 text-sm text-foreground placeholder:text-text-muted transition-colors focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:outline-none font-mono",
+              errors.phone ? "border-destructive focus:border-destructive focus:ring-destructive/20" : "border-input-border",
             )}
           />
           {errors.phone ? (
@@ -255,7 +255,7 @@ export function ConsultationForm({ className }: ConsultationFormProps) {
               value={formData.city}
               onChange={handleChange}
               placeholder="e.g. Rajkot, Jetpur, Ahmedabad, Mumbai"
-              className="w-full rounded border border-border/80 bg-background px-4 py-2.5 text-sm text-foreground transition-colors focus:border-accent focus:outline-none"
+              className="w-full rounded border border-input-border bg-input-background px-4 py-2.5 text-sm text-foreground placeholder:text-text-muted transition-colors focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:outline-none"
             />
           </div>
 
@@ -273,7 +273,7 @@ export function ConsultationForm({ className }: ConsultationFormProps) {
               value={formData.message}
               onChange={handleChange}
               placeholder="Tell us about the space (e.g. 4BHK apartment, villa), target possession date, or design vision..."
-              className="w-full rounded border border-border/80 bg-background px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-accent focus:outline-none resize-none leading-relaxed"
+              className="w-full rounded border border-input-border bg-input-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-text-muted transition-colors focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/20 focus:outline-none resize-none leading-relaxed"
             />
           </div>
         </div>

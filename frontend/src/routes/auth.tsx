@@ -298,10 +298,32 @@ function AuthPage() {
     if (typeof window !== "undefined" && (window as any).google?.accounts?.oauth2?.initTokenClient) {
       try {
         setGoogleLoading(true);
+        let popupResolved = false;
+
+        const handleWindowFocus = () => {
+          window.setTimeout(() => {
+            if (!popupResolved) {
+              popupResolved = true;
+              setGoogleLoading(false);
+            }
+          }, 1200);
+        };
+        window.addEventListener("focus", handleWindowFocus, { once: true });
+
         const tokenClient = (window as any).google.accounts.oauth2.initTokenClient({
           client_id: clientId,
           scope: "email profile openid",
+          error_callback: (err: any) => {
+            popupResolved = true;
+            window.removeEventListener("focus", handleWindowFocus);
+            setGoogleLoading(false);
+            if (err?.type === "popup_failed_to_open") {
+              setErrorMessage("Google sign-in popup was blocked. Please allow popups and try again.");
+            }
+          },
           callback: async (tokenResponse: any) => {
+            popupResolved = true;
+            window.removeEventListener("focus", handleWindowFocus);
             if (tokenResponse?.error) {
               setGoogleLoading(false);
               setErrorMessage(`Google Sign-In: ${tokenResponse.error_description || tokenResponse.error}`);
@@ -336,6 +358,7 @@ function AuthPage() {
         tokenClient.requestAccessToken({ prompt: "select_account" });
         return;
       } catch (e: any) {
+        setGoogleLoading(false);
         console.warn("initTokenClient notice:", e);
       }
     }
@@ -442,7 +465,7 @@ function AuthPage() {
                   type="button"
                   onClick={handleCustomGoogleClick}
                   disabled={busy || googleLoading}
-                  className="w-full h-11 flex items-center justify-center gap-3 px-4 rounded-md border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-800 dark:text-stone-100 font-sans text-xs sm:text-sm font-semibold hover:bg-stone-50 dark:hover:bg-stone-800 hover:border-stone-400 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
+                  className="w-full h-11 flex items-center justify-center gap-3 px-4 rounded-md border border-border bg-surface-elevated text-foreground font-sans text-xs sm:text-sm font-semibold hover:bg-surface-secondary hover:border-accent/50 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
                 >
                   {googleLoading ? (
                     <Loader2 className="size-4 animate-spin text-accent" />
@@ -520,7 +543,7 @@ function AuthPage() {
                 {isLockedOut && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 text-sm rounded border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300"
+                    className="flex items-start gap-2.5 p-3 text-sm rounded border border-warning/40 bg-warning/10 text-warning"
                   >
                     <Lock className="size-4 shrink-0 mt-0.5" />
                     <div className="flex-1 font-medium leading-relaxed">
@@ -534,9 +557,9 @@ function AuthPage() {
                 {errorMessage && !isLockedOut && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2.5 p-3 text-sm rounded border border-red-500/50 bg-red-500/10 text-red-600 dark:text-red-400 animate-in fade-in duration-200"
+                    className="flex items-start gap-2.5 p-3 text-sm rounded border border-destructive/50 bg-destructive/10 text-destructive animate-in fade-in duration-200"
                   >
-                    <AlertCircle className="size-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+                    <AlertCircle className="size-4 shrink-0 mt-0.5 text-destructive" />
                     <div className="flex-1 font-medium leading-relaxed">{errorMessage}</div>
                   </div>
                 )}

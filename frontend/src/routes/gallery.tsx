@@ -11,6 +11,8 @@ import {
   Maximize2,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
+  ChevronDown,
   ExternalLink,
   Download,
   Info,
@@ -67,8 +69,8 @@ function readInitialGalleryParams() {
   }
   const sp = new URLSearchParams(window.location.search);
   const rawSort = sp.get("sortBy");
-  const sortBy =
-    rawSort === "newest" || rawSort === "title" || rawSort === "project" ? rawSort : ("default" as const);
+  const sortBy: "default" | "newest" | "title" | "project" =
+    rawSort === "newest" || rawSort === "title" || rawSort === "project" ? rawSort : "default";
   return {
     category: sp.get("category") || "All",
     tag: sp.get("tag") || "All",
@@ -231,7 +233,7 @@ function GalleryPage() {
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setLightboxPhoto(null);
+        closeLightbox();
       } else if (e.key === "ArrowRight") {
         const list = paginated.items;
         const idx = list.findIndex((p: any) => p.id === lightboxPhoto.id || p._id === (lightboxPhoto as any)._id);
@@ -254,6 +256,40 @@ function GalleryPage() {
     };
   }, [lightboxPhoto, paginated.items]);
 
+  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  const openLightbox = useCallback((photo: GoogleDrivePhoto) => {
+    if (typeof document !== "undefined") {
+      lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    }
+    setMobileInfoOpen(false);
+    setLightboxPhoto(photo);
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setMobileInfoOpen(false);
+    setLightboxPhoto(null);
+    const el = lastFocusedRef.current;
+    if (el && typeof el.focus === "function") {
+      setTimeout(() => el.focus(), 0);
+    }
+  }, []);
+
+  // Preload adjacent gallery images for flicker-free swipe / prev-next
+  useEffect(() => {
+    if (!lightboxPhoto || typeof window === "undefined") return;
+    const list = paginated.items;
+    const idx = list.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url);
+    if (idx === -1) return;
+    [list[idx - 1], list[idx + 1]].forEach((adj: any) => {
+      if (adj && !isVideoMedia(adj) && adj.url) {
+        const img = new window.Image();
+        img.src = adj.url;
+      }
+    });
+  }, [lightboxPhoto, paginated.items]);
+
   // Generate pagination range
   const paginationRange = useMemo(() => {
     const totalPages = paginated.totalPages;
@@ -272,7 +308,7 @@ function GalleryPage() {
   }, [paginated.totalPages, paginated.page]);
 
   return (
-    <PublicShell>
+    <PublicShell hideBottomNav={Boolean(lightboxPhoto)}>
       <h1 className="sr-only">Architectural Photo Gallery & Vault - Right Angle Design Studio</h1>
 
       {/* Main Gallery Workspace */}
@@ -290,7 +326,7 @@ function GalleryPage() {
                     setPage(1);
                   }}
                   className={cn(
-                    "rounded border px-4 py-2 text-xs transition-all cursor-pointer",
+                    "min-h-[40px] rounded border px-4 py-2 text-xs transition-all cursor-pointer",
                     active
                       ? "border-accent bg-accent/15 text-foreground font-semibold shadow-xs"
                       : "border-border bg-card/60 text-muted-foreground hover:text-foreground hover:border-border/80",
@@ -448,7 +484,7 @@ function GalleryPage() {
                     photo={photo}
                     index={idx}
                     onStatusChange={(s) => handlePhotoStatus(photo.id, s)}
-                    onOpenLightbox={() => setLightboxPhoto(photo)}
+                    onOpenLightbox={() => openLightbox(photo)}
                   />
                 ))}
               </div>
@@ -463,7 +499,7 @@ function GalleryPage() {
                     index={idx}
                     aspectRatio="aspect-[4/3]"
                     onStatusChange={(s) => handlePhotoStatus(photo.id, s)}
-                    onOpenLightbox={() => setLightboxPhoto(photo)}
+                    onOpenLightbox={() => openLightbox(photo)}
                   />
                 ))}
               </div>
@@ -479,7 +515,7 @@ function GalleryPage() {
                     aspectRatio="aspect-[16/10]"
                     isCinematic
                     onStatusChange={(s) => handlePhotoStatus(photo.id, s)}
-                    onOpenLightbox={() => setLightboxPhoto(photo)}
+                    onOpenLightbox={() => openLightbox(photo)}
                   />
                 ))}
               </div>
@@ -598,18 +634,29 @@ function GalleryPage() {
       </div>
 
       {/* FULL-SCREEN HIGH-RES LIGHTBOX MODAL */}
-      {lightboxPhoto && (
+      {lightboxPhoto && (() => {
+        const list = paginated.items;
+        const currentIdx = list.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url);
+        const displayIdx = Math.max(1, currentIdx + 1);
+        const hasPrev = currentIdx > 0;
+        const hasNext = currentIdx !== -1 && currentIdx < list.length - 1;
+
+        return (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-0 sm:p-4 lg:p-6 backdrop-blur-xl animate-in fade-in"
-          onClick={() => setLightboxPhoto(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxPhoto.title}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black p-0 lg:bg-black/95 lg:p-6 lg:backdrop-blur-xl animate-in fade-in duration-200 motion-reduce:animate-none"
+          onClick={closeLightbox}
         >
           {/* Desktop Close Button */}
           <button
+            type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setLightboxPhoto(null);
+              closeLightbox();
             }}
-            className="hidden lg:flex absolute top-4 right-4 z-20 items-center justify-center rounded-full bg-black/70 p-2.5 text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="hidden lg:flex absolute top-4 right-4 z-20 size-10 items-center justify-center rounded-full bg-black/70 text-white hover:bg-white/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Close Lightbox"
           >
             <X className="size-5" />
@@ -617,38 +664,38 @@ function GalleryPage() {
 
           {/* Container */}
           <div
-            className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[92dvh] lg:max-w-6xl rounded-none sm:rounded-lg border-0 sm:border sm:border-white/15 bg-card overflow-y-auto lg:overflow-hidden shadow-2xl flex flex-col lg:flex-row"
+            className="relative w-full h-[100dvh] lg:h-auto lg:max-h-[92dvh] lg:max-w-6xl rounded-none lg:rounded-lg border-0 lg:border lg:border-white/15 bg-black lg:bg-card overflow-hidden shadow-2xl flex flex-col lg:flex-row pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:pt-0 lg:pb-0"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Mobile & Tablet Sticky Header Bar */}
-            <div className="sticky top-0 z-30 flex lg:hidden items-center justify-between gap-3 bg-black/95 backdrop-blur-md px-3.5 py-2.5 border-b border-white/10 text-white shrink-0">
+            {/* Minimal Mobile & Tablet Top Overlay Bar */}
+            <div className="z-30 flex lg:hidden items-center justify-between gap-2 bg-black/85 px-3 py-2 text-white shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-mono tracking-wider shrink-0">
-                  {Math.max(1, paginated.items.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url) + 1)} / {paginated.items.length}
+                <span className="rounded bg-white/15 px-2 py-0.5 text-[11px] font-mono tracking-wider shrink-0">
+                  {displayIdx} / {list.length}
                 </span>
-                <span className="truncate text-xs font-medium text-white/80">
+                <span className="truncate text-sm font-medium text-white/90">
                   {lightboxPhoto.title}
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <FavoriteButton
                   photo={lightboxPhoto}
                   variant="circle"
-                  className="size-8 bg-white/15 text-white hover:bg-white/25 border border-white/25 shadow-none"
+                  className="size-10 bg-white/15 text-white hover:bg-white/25 border border-white/25 shadow-none"
                   iconClassName="size-4 text-white"
                 />
                 <button
                   type="button"
-                  onClick={() => setLightboxPhoto(null)}
-                  className="flex size-8 items-center justify-center rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-colors cursor-pointer"
-                  aria-label="Close Lightbox"
+                  onClick={closeLightbox}
+                  className="flex size-10 items-center justify-center rounded-full bg-white/15 border border-white/25 text-white hover:bg-white/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  aria-label="Close photo viewer"
                 >
-                  <X className="size-4" />
+                  <X className="size-4.5" />
                 </button>
               </div>
             </div>
 
-            {/* Left/Main: High-Res Image Display */}
+            {/* Left/Main: Photo-First Display (takes ~80%+ of mobile viewport) */}
             <div
               onTouchStart={(e) => {
                 touchStartX.current = e.targetTouches[0]?.clientX ?? null;
@@ -660,17 +707,15 @@ function GalleryPage() {
               onTouchEnd={() => {
                 if (touchStartX.current === null || touchEndX.current === null) return;
                 const distance = touchStartX.current - touchEndX.current;
-                const list = paginated.items;
-                const idx = list.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url);
-                if (distance > 45 && idx !== -1 && idx < list.length - 1) {
-                  setLightboxPhoto(list[idx + 1] as any);
-                } else if (distance < -45 && idx > 0) {
-                  setLightboxPhoto(list[idx - 1] as any);
+                if (distance > 45 && hasNext) {
+                  setLightboxPhoto(list[currentIdx + 1] as any);
+                } else if (distance < -45 && hasPrev) {
+                  setLightboxPhoto(list[currentIdx - 1] as any);
                 }
                 touchStartX.current = null;
                 touchEndX.current = null;
               }}
-              className="relative w-full h-[46dvh] min-h-[250px] max-h-[430px] sm:h-[52dvh] sm:max-h-[500px] lg:h-auto lg:min-h-[580px] lg:max-h-none lg:flex-1 bg-black flex items-center justify-center p-2 sm:p-4 shrink-0 select-none"
+              className="relative flex-1 min-h-0 w-full lg:min-h-[580px] bg-black flex items-center justify-center p-1.5 sm:p-3 lg:p-4 select-none overflow-hidden"
             >
               {isVideoMedia(lightboxPhoto) ? (
                 <DriveVideoPlayer
@@ -691,59 +736,146 @@ function GalleryPage() {
 
               {/* Prev / Next on Image */}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  const list = paginated.items;
-                  const idx = list.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url);
-                  if (idx > 0) setLightboxPhoto(list[idx - 1] as any);
+                  if (hasPrev) setLightboxPhoto(list[currentIdx - 1] as any);
                 }}
-                disabled={paginated.items.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url) <= 0}
-                className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-1.5 sm:p-2 text-white backdrop-blur-sm hover:bg-black disabled:opacity-30 transition-opacity cursor-pointer"
+                disabled={!hasPrev}
+                className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 flex size-10 sm:size-11 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/85 disabled:opacity-25 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-label="Previous Photo"
               >
-                <ChevronLeft className="size-4 sm:size-5" />
+                <ChevronLeft className="size-5" />
               </button>
 
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  const list = paginated.items;
-                  const idx = list.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url);
-                  if (idx !== -1 && idx < list.length - 1) {
-                    setLightboxPhoto(list[idx + 1] as any);
-                  }
+                  if (hasNext) setLightboxPhoto(list[currentIdx + 1] as any);
                 }}
-                disabled={
-                  paginated.items.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url) >=
-                  paginated.items.length - 1
-                }
-                className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/65 p-1.5 sm:p-2 text-white backdrop-blur-sm hover:bg-black disabled:opacity-30 transition-opacity cursor-pointer"
+                disabled={!hasNext}
+                className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 flex size-10 sm:size-11 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm hover:bg-black/85 disabled:opacity-25 transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 aria-label="Next Photo"
               >
-                <ChevronRight className="size-4 sm:size-5" />
+                <ChevronRight className="size-5" />
               </button>
             </div>
 
-            {/* Right: Rich Architectural Details */}
-            <div className="w-full lg:w-96 p-4 sm:p-6 pb-8 lg:pb-6 flex flex-col justify-between gap-4 sm:gap-5 bg-card border-t lg:border-t-0 lg:border-l border-border lg:overflow-y-auto lg:max-h-[88vh]">
+            {/* Mobile & Tablet Compact Bottom Bar + Expandable Info Sheet */}
+            <div className="lg:hidden shrink-0 z-30 bg-card text-foreground border-t border-border rounded-t-2xl shadow-[0_-8px_30px_rgba(0,0,0,0.35)]">
+              {/* Collapsed Summary Bar (Always Compact) */}
+              <div className="flex items-center justify-between gap-2.5 px-4 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => setMobileInfoOpen((v) => !v)}
+                  className="flex items-center gap-2 min-w-0 flex-1 text-left cursor-pointer py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                  aria-expanded={mobileInfoOpen}
+                  aria-label={mobileInfoOpen ? "Collapse photo details" : "Expand photo details"}
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-foreground truncate leading-tight">
+                      {lightboxPhoto.projectTitle || lightboxPhoto.title}
+                    </p>
+                    <p className="text-xs text-text-secondary truncate leading-tight mt-0.5">
+                      {lightboxPhoto.location || lightboxPhoto.category}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-secondary px-2.5 py-1.5 text-xs font-medium text-foreground shrink-0">
+                    <Info className="size-3.5 text-accent" />
+                    <span>{mobileInfoOpen ? "Hide" : "Details"}</span>
+                    {mobileInfoOpen ? <ChevronDown className="size-3.5" /> : <ChevronUp className="size-3.5" />}
+                  </span>
+                </button>
+
+                <Link
+                  to="/contact"
+                  hash="consultation"
+                  className="inline-flex items-center justify-center gap-1 rounded-full bg-primary px-4 min-h-[40px] text-xs text-primary-foreground uppercase tracking-wider font-semibold hover:bg-accent hover:text-accent-foreground transition-colors shrink-0"
+                >
+                  <span>Enquire</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+
+              {/* Expandable Metadata Bottom Sheet */}
+              {mobileInfoOpen && (
+                <div className="max-h-[58dvh] overflow-y-auto border-t border-divider px-4 py-4 space-y-3 animate-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs uppercase tracking-wider text-accent font-semibold truncate">
+                      {lightboxPhoto.category}
+                    </span>
+                    <span className="text-xs text-text-muted shrink-0">
+                      Photo {displayIdx} / {list.length}
+                    </span>
+                  </div>
+
+                  <h2 className="font-display text-xl font-normal text-foreground leading-snug">
+                    {lightboxPhoto.title}
+                  </h2>
+
+                  <p className="text-xs text-accent font-medium">
+                    {lightboxPhoto.projectTitle} · {lightboxPhoto.location}
+                  </p>
+
+                  {lightboxPhoto.caption && (
+                    <p className="text-sm text-text-secondary leading-relaxed">
+                      {lightboxPhoto.caption}
+                    </p>
+                  )}
+
+                  <div className="flex items-center justify-between gap-4 border-y border-divider py-2 text-xs text-text-secondary">
+                    <span className="shrink-0">Space Typology:</span>
+                    <span className="text-foreground text-right truncate font-medium">{lightboxPhoto.category}</span>
+                  </div>
+
+                  {lightboxPhoto.tags.filter((t) => !t.toLowerCase().includes("drive")).length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {lightboxPhoto.tags
+                        .filter((t) => !t.toLowerCase().includes("drive"))
+                        .map((t) => (
+                          <span
+                            key={t}
+                            className="rounded bg-surface-secondary px-2.5 py-1 text-xs text-text-secondary font-medium"
+                          >
+                            #{t}
+                          </span>
+                        ))}
+                    </div>
+                  )}
+
+                  <Link
+                    to="/contact"
+                    hash="consultation"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 min-h-[44px] text-xs text-primary-foreground uppercase tracking-widest font-semibold hover:bg-accent hover:text-accent-foreground transition-colors"
+                  >
+                    <span>Enquire for Your Space</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Right Panel: Rich Architectural Details (Preserved) */}
+            <div className="hidden lg:flex w-96 p-6 flex-col justify-between gap-5 bg-card border-l border-border overflow-y-auto max-h-[88vh]">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-mono uppercase tracking-wider text-accent font-medium truncate">
                     {lightboxPhoto.category}
                   </span>
                   <span className="font-mono text-[10px] text-muted-foreground shrink-0">
-                    Photo {Math.max(1, paginated.items.findIndex((p: any) => p.id === lightboxPhoto.id || p.url === lightboxPhoto.url) + 1)} / {paginated.items.length}
+                    Photo {displayIdx} / {list.length}
                   </span>
                 </div>
 
-                <div className="flex items-start justify-between gap-3 mt-2 sm:mt-3">
-                  <h2 className="font-display text-lg sm:text-2xl font-normal text-foreground leading-snug">
+                <div className="flex items-start justify-between gap-3 mt-3">
+                  <h2 className="font-display text-2xl font-normal text-foreground leading-snug">
                     {lightboxPhoto.title}
                   </h2>
                   <FavoriteButton
                     photo={lightboxPhoto}
                     variant="circle"
-                    className="hidden lg:inline-flex size-9 shrink-0"
+                    className="size-9 shrink-0"
                     iconClassName="size-4"
                   />
                 </div>
@@ -752,19 +884,15 @@ function GalleryPage() {
                   {lightboxPhoto.projectTitle} · {lightboxPhoto.location}
                 </p>
 
-                <div className="mt-3 sm:mt-4 border-t border-border/70 pt-3 sm:pt-4 space-y-2.5 sm:space-y-3">
+                <div className="mt-4 border-t border-border/70 pt-4 space-y-3">
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     {lightboxPhoto.caption}
                   </p>
 
-                  <div className="space-y-2 pt-1 sm:pt-2 text-[11px] text-muted-foreground font-mono">
+                  <div className="space-y-2 pt-2 text-[11px] text-muted-foreground font-mono">
                     <div className="flex items-center justify-between gap-4 border-b border-border/40 pb-1.5">
                       <span className="shrink-0">Space Typology:</span>
                       <span className="text-foreground text-right truncate">{lightboxPhoto.category}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4 border-b border-border/40 pb-1.5">
-                      <span className="shrink-0">Studio Practice:</span>
-                      <span className="text-foreground text-right truncate">Right-Angle-Design-Studio</span>
                     </div>
                   </div>
 
@@ -793,13 +921,12 @@ function GalleryPage() {
                   <span>Enquire for Your Space</span>
                   <ArrowRight className="size-3.5" />
                 </Link>
-
-
               </div>
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </PublicShell>
   );
 }
@@ -886,37 +1013,6 @@ function PhotoCardItem({
           <p className="text-[11px] text-white/75 mt-0.5">
             {photo.projectTitle} · {photo.location}
           </p>
-        </div>
-      </div>
-
-      {/* Card Details Footer */}
-      <div className="p-3.5 space-y-2 text-xs bg-card">
-        <h3 className="font-display text-sm font-medium leading-snug line-clamp-1 text-foreground">
-          {photo.title}
-        </h3>
-        <p className="text-muted-foreground text-[11px] line-clamp-2 leading-relaxed">
-          {photo.caption}
-        </p>
-
-        <div className="flex flex-wrap gap-1 pt-1">
-          {photo.tags.slice(0, 3).map((tag) => (
-            <span
-              key={tag}
-              className="rounded bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground font-medium"
-            >
-              #{tag}
-            </span>
-          ))}
-        </div>
-
-        {/* Action cue */}
-        <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px]">
-          <button
-            onClick={onOpenLightbox}
-            className="text-accent hover:underline flex items-center gap-1 font-medium cursor-pointer"
-          >
-            <span>Inspect Spatial View</span>
-          </button>
         </div>
       </div>
     </div>

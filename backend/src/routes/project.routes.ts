@@ -53,7 +53,7 @@ router.delete("/:id/design-files/:fileId", requireAuth, requireStaff, deleteDesi
 
 // Approvals
 router.post("/:id/approvals", requireAuth, requireStaff, createApproval);
-router.patch("/:id/approvals/:approvalId", requireAuth, updateApproval);
+router.patch("/:id/approvals/:approvalId", requireAuth, requireProjectAccess, updateApproval);
 
 // Site Updates
 router.post("/:id/site-updates", requireAuth, requireStaff, createSiteUpdate);

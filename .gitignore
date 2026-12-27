@@ -53,3 +53,8 @@ dist-ssr/
 uploads/
 *.bin
 *.meta.json
+
+# Screen recordings & large local media
+*.mov
+*.mp4
+Screen Recording*

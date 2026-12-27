@@ -4,7 +4,8 @@ import { GOOGLE_DRIVE_PHOTOS } from "./drivePhotosRaw.js";
 
 let client: MongoClient | null = null;
 let dbInstance: Db | null = null;
-let isConnecting = false;
+let connectionPromise: Promise<Db | null> | null = null;
+let processInitialized = false;
 
 // In-memory collections fallback for serverless or when MongoDB is unavailable
 const memoryStores = new Map<string, any[]>();
@@ -1045,42 +1046,51 @@ export async function connectToDatabase(): Promise<Db> {
     return dbInstance;
   }
 
-  if (isConnecting) {
-    while (isConnecting) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    }
-    if (dbInstance) return dbInstance;
+  if (connectionPromise) {
+    return (await connectionPromise) as Db;
   }
 
-  isConnecting = true;
-  try {
-    if (env.MONGODB_URI) {
-      console.log(`[MongoDB] Connecting to database: ${env.MONGODB_DB_NAME}...`);
-      client = new MongoClient(env.MONGODB_URI, {
-        maxPoolSize: 10,
-        minPoolSize: 1,
-        serverSelectionTimeoutMS: 5000,
-        connectTimeoutMS: 10000,
-      });
+  connectionPromise = (async () => {
+    try {
+      if (env.MONGODB_URI) {
+        console.log(`[MongoDB] Connecting to database: ${env.MONGODB_DB_NAME}...`);
+        const mongoClient = new MongoClient(env.MONGODB_URI, {
+          maxPoolSize: 10,
+          minPoolSize: 0,
+          maxConnecting: 2,
+          maxIdleTimeMS: 30000,
+          waitQueueTimeoutMS: 5000,
+          serverSelectionTimeoutMS: 5000,
+          connectTimeoutMS: 10000,
+        });
 
-      await client.connect();
-      dbInstance = client.db(env.MONGODB_DB_NAME);
-      console.log(`[MongoDB] Successfully connected to database: ${dbInstance.databaseName}`);
-      await seedDatabaseIfEmpty(dbInstance);
-      await ensureDatabaseIndexes(dbInstance);
-      return dbInstance;
-    } else {
-      console.log("[Database] No MONGODB_URI configured. Utilizing resilient in-memory store.");
-      return null as any;
+        await mongoClient.connect();
+        client = mongoClient;
+        dbInstance = mongoClient.db(env.MONGODB_DB_NAME);
+        console.log(`[MongoDB] Successfully connected to database: ${dbInstance.databaseName}`);
+
+        if (!processInitialized) {
+          processInitialized = true;
+          await seedDatabaseIfEmpty(dbInstance);
+          await ensureDatabaseIndexes(dbInstance);
+        }
+
+        return dbInstance;
+      } else {
+        console.log("[Database] No MONGODB_URI configured. Utilizing resilient in-memory store.");
+        return null;
+      }
+    } catch (error) {
+      console.warn("[MongoDB] Database connection error, falling back gracefully to memory store:", error);
+      client = null;
+      dbInstance = null;
+      return null;
+    } finally {
+      connectionPromise = null;
     }
-  } catch (error) {
-    console.warn("[MongoDB] Database connection error, falling back gracefully to memory store:", error);
-    client = null;
-    dbInstance = null;
-    return null as any;
-  } finally {
-    isConnecting = false;
-  }
+  })();
+
+  return (await connectionPromise) as Db;
 }
 
 export async function getDb(): Promise<Db> {
@@ -1095,15 +1105,11 @@ export async function getDb(): Promise<Db> {
 }
 
 export async function getCollection<T extends Document = Document>(name: string): Promise<Collection<T>> {
-  if (!dbInstance && !isConnecting && env.MONGODB_URI) {
+  if (!dbInstance && env.MONGODB_URI) {
     try {
       await connectToDatabase();
     } catch (err) {
       console.warn(`[getCollection] Database connection attempt failed for ${name}:`, err);
-    }
-  } else if (isConnecting) {
-    while (isConnecting) {
-      await new Promise((resolve) => setTimeout(resolve, 50));
     }
   }
 
@@ -1133,6 +1139,11 @@ async function ensureDatabaseIndexes(db: Db): Promise<void> {
       db.collection("loginAttempts").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
       db.collection("clients").createIndex({ email: 1 }),
       db.collection("projects").createIndex({ slug: 1 }, { unique: true, sparse: true }),
+      db.collection("projects").createIndex({ status: 1, updatedAt: -1 }),
+      db.collection("projects").createIndex({ clientId: 1, updatedAt: -1 }),
+      db.collection("approvals").createIndex({ projectId: 1, requestedAt: -1 }),
+      db.collection("invoices").createIndex({ projectId: 1, issuedDate: -1 }),
+      db.collection("siteUpdates").createIndex({ projectId: 1, date: -1 }),
       db.collection("media").createIndex({ driveFileId: 1 }),
       db.collection("media").createIndex({ isHomepageVisible: 1, homepageOrder: 1 }),
       db.collection("media").createIndex({ category: 1, visibility: 1 }),
@@ -1140,6 +1151,11 @@ async function ensureDatabaseIndexes(db: Db): Promise<void> {
       db.collection("media").createIndex({ categorySlug: 1, visibility: 1 }),
       db.collection("media").createIndex({ visibility: 1, createdAt: -1 }),
       db.collection("enquiries").createIndex({ createdAt: -1 }),
+      db.collection("enquiries").createIndex({ status: 1, createdAt: -1 }),
+      db.collection("favorites").createIndex({ userId: 1, photoId: 1 }),
+      db.collection("favorites").createIndex({ userEmail: 1, photoId: 1 }),
+      db.collection("notifications").createIndex({ userId: 1, read: 1, createdAt: -1 }),
+      db.collection("activityLogs").createIndex({ createdAt: -1 }),
       db.collection("journalPosts").createIndex({ slug: 1 }, { unique: true, sparse: true }),
       db.collection("services").createIndex({ published: 1, sortOrder: 1 }),
     ]);

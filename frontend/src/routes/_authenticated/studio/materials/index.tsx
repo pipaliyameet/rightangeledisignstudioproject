@@ -147,7 +147,67 @@ function MaterialsVendorsPage() {
 
         {/* 1. MATERIALS TRACKER TAB */}
         <TabsContent value="materials" className="space-y-4">
-          <div className="rounded border border-border bg-card overflow-hidden">
+          {/* Mobile Card List */}
+          <div className="space-y-3 md:hidden">
+            {filteredMaterials.map((mat) => (
+              <div key={mat.id} className="rounded-lg border border-border bg-card p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm text-foreground">{mat.name}</p>
+                    <p className="text-xs text-muted-foreground">{mat.brand} · {mat.category}</p>
+                  </div>
+                  <Badge
+                    variant={
+                      mat.status === "installed"
+                        ? "default"
+                        : mat.status === "in_transit"
+                          ? "secondary"
+                          : "outline"
+                    }
+                    className="text-[10px] uppercase font-semibold shrink-0"
+                  >
+                    {mat.status.replace(/_/g, " ")}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs border-t border-border/60 pt-2.5">
+                  <div>
+                    <p className="text-[11px] text-muted-foreground">Project & Room</p>
+                    <p className="font-medium text-foreground truncate">{mat.project_title}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">{mat.room_name}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-[11px] text-muted-foreground">Cost ({mat.quantity} {mat.unit})</p>
+                    <p className="font-mono font-semibold text-foreground">{inr(mat.total_cost)}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">{mat.vendor_name}</p>
+                  </div>
+                </div>
+
+                <div className="pt-1">
+                  <Select
+                    value={mat.status}
+                    onValueChange={(val: (typeof MATERIAL_STATUSES)[number]) =>
+                      statusMutation.mutate({ id: mat.id, status: val })
+                    }
+                  >
+                    <SelectTrigger className="h-10 w-full text-xs bg-background">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MATERIAL_STATUSES.map((s) => (
+                        <SelectItem key={s} value={s} className="text-xs">
+                          {s.replace(/_/g, " ").toUpperCase()}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block rounded border border-border bg-card overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/20 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

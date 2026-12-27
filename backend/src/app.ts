@@ -23,7 +23,7 @@ import materialRoutes from "./routes/material.routes.js";
 import vendorRoutes from "./routes/vendor.routes.js";
 import teamRoutes from "./routes/team.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
-import { settingsRouter, adminSettingsRouter, activityRouter } from "./routes/settings.routes.js";
+import { settingsRouter, adminSettingsRouter, adminSecurityRouter, activityRouter } from "./routes/settings.routes.js";
 import cmsRoutes from "./routes/cms.routes.js";
 import favoriteRoutes from "./routes/favorite.routes.js";
 
@@ -79,9 +79,16 @@ app.use(
 
 app.use((morgan as any)(env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use((cookieParser as any)());
-app.use(express.json({ limit: "50mb" }));
-app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
+
+// Prevent caching of sensitive authenticated/admin API responses
+app.use(["/api/auth", "/api/portal", "/api/admin", "/api/projects", "/api/clients", "/api/leads", "/api/finance", "/api/settings", "/api/cms", "/api/notifications", "/api/dashboard"], (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
+  next();
+});
 
 // 2. Authentication extraction
 app.use(authenticate);
@@ -129,6 +136,7 @@ apiRouter.use("/notifications", notificationRoutes);
 apiRouter.use("/activity", activityRouter);
 apiRouter.use("/settings", settingsRouter);
 apiRouter.use("/admin/settings", adminSettingsRouter);
+apiRouter.use("/admin/security", adminSecurityRouter);
 apiRouter.use("/cms", cmsRoutes);
 
 // Mount router on both /api and / for maximum serverless compatibility

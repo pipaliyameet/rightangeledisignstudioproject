@@ -1,20 +1,12 @@
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { connectToDatabase, closeDatabase } from "./config/database.js";
-import { testPgConnection } from "./config/pgDatabase.js";
 
 async function startServer() {
   try {
     console.log("--------------------------------------------------");
     console.log("🏛️ RIGHT ANGLE DESIGN STUDIO Backend - Live");
     console.log("--------------------------------------------------");
-
-    // Connect to Supabase PostgreSQL
-    try {
-      await testPgConnection();
-    } catch (pgErr) {
-      console.warn("⚠️ [Supabase Postgres] Could not connect:", pgErr);
-    }
 
     // Connect to MongoDB (Graceful non-fatal start)
     try {

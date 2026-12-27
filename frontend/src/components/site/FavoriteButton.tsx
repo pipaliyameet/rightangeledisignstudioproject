@@ -75,7 +75,7 @@ export function FavoriteButton({
           "transition-all duration-200 stroke-[2]",
           variant === "badge"
             ? "text-white hover:text-red-400"
-            : "text-stone-700 dark:text-stone-300 hover:text-red-500",
+            : "text-foreground hover:text-destructive",
           iconClassName || "size-4",
           favorited && "fill-red-500 text-red-500 scale-105 hover:text-red-500",
           animating && "scale-125"
@@ -99,11 +99,11 @@ export function FavoriteButton({
       className={cn(
         "transition-all cursor-pointer select-none",
         variant === "circle" &&
-          "size-8 sm:size-9 rounded-full flex items-center justify-center bg-white/90 dark:bg-stone-900/90 hover:bg-white dark:hover:bg-stone-900 shadow-md backdrop-blur-md border border-stone-200/80 dark:border-stone-700/80 hover:scale-105 active:scale-95",
+          "size-8 sm:size-9 rounded-full flex items-center justify-center bg-surface-elevated/95 hover:bg-surface-elevated shadow-md backdrop-blur-md border border-border hover:scale-105 active:scale-95",
         variant === "badge" &&
           "px-2.5 py-1 rounded-full flex items-center gap-1.5 bg-black/60 hover:bg-black/80 backdrop-blur-md border border-white/20 text-white text-[11px]",
         variant === "ghost" &&
-          "p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300",
+          "p-1.5 rounded-full hover:bg-surface-secondary text-foreground",
         variant === "inline" &&
           "inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-border bg-card hover:bg-muted text-xs font-medium",
         className

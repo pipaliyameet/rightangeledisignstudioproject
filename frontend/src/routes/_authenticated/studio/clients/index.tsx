@@ -204,7 +204,7 @@ function ClientsDirectoryPage() {
                       {isGoogle ? (
                         <Badge
                           variant="outline"
-                          className="gap-1 text-[10px] font-mono py-0.5 border-blue-500/30 text-blue-600 dark:text-blue-400 bg-blue-500/10 shrink-0"
+                          className="gap-1 text-[10px] font-mono py-0.5 border-blue-500/30 text-blue-700 bg-blue-500/10 shrink-0"
                         >
                           <span className="size-1.5 rounded-full bg-blue-500" />
                           <span>Google</span>
@@ -229,7 +229,7 @@ function ClientsDirectoryPage() {
 
                     <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/50">
                       {hasFavorites ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20">
+                        <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-rose-700 bg-rose-500/10 border border-rose-500/20">
                           <Heart className="size-3 fill-rose-500 text-rose-500" />
                           <span>{client.favoritesCount}</span>
                         </span>
@@ -325,7 +325,7 @@ function ClientsDirectoryPage() {
                           {isGoogle ? (
                             <Badge
                               variant="outline"
-                              className="gap-1.5 text-[11px] font-mono py-0.5 border-blue-500/30 text-blue-600 dark:text-blue-400 bg-blue-500/10"
+                              className="gap-1.5 text-[11px] font-mono py-0.5 border-blue-500/30 text-blue-700 bg-blue-500/10"
                             >
                               <span className="size-1.5 rounded-full bg-blue-500 animate-pulse" />
                               <span>Google Auth</span>
@@ -357,7 +357,7 @@ function ClientsDirectoryPage() {
                         {/* Saved Inspirations Count Only */}
                         <td className="py-3.5 px-4">
                           {hasFavorites ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20">
+                            <span className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-rose-700 bg-rose-500/10 border border-rose-500/20">
                               <Heart className="size-3 fill-rose-500 text-rose-500" />
                               <span>{client.favoritesCount}</span>
                             </span>

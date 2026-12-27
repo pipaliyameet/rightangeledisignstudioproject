@@ -232,7 +232,7 @@ function SingleProjectWorkspace() {
         </div>
 
         {/* Header Stats Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-border border-t border-border bg-card p-4 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 sm:divide-x divide-y sm:divide-y-0 divide-border border-t border-border bg-card p-4 text-xs">
           <div className="px-4 py-1">
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
               Contract Budget
@@ -337,7 +337,7 @@ function SingleProjectWorkspace() {
                 </div>
 
                 {/* Team on project */}
-                <div className="grid grid-cols-3 gap-3 border-t border-border pt-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border pt-4 text-xs">
                   <div>
                     <span className="text-[10px] uppercase text-muted-foreground">
                       Lead Architect
@@ -797,41 +797,43 @@ function SingleProjectWorkspace() {
           </div>
 
           <Panel title="Invoices Issued">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-border bg-muted/20 text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <th className="px-4 py-2.5">Invoice #</th>
-                  <th className="px-4 py-2.5">Issued Date</th>
-                  <th className="px-4 py-2.5">Due Date</th>
-                  <th className="px-4 py-2.5 text-right">Amount</th>
-                  <th className="px-4 py-2.5 text-right">Paid</th>
-                  <th className="px-4 py-2.5">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {invoices.map((inv) => (
-                  <tr key={inv.id}>
-                    <td className="px-4 py-3 font-mono font-medium">{inv.number}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{shortDate(inv.issued_at)}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{shortDate(inv.due_date)}</td>
-                    <td className="px-4 py-3 text-right font-mono font-medium">
-                      {inr(inv.amount)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-emerald-600 font-medium">
-                      {inr(inv.amount_paid)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant={inv.status === "paid" ? "default" : "outline"}
-                        className="text-[10px] uppercase"
-                      >
-                        {inv.status}
-                      </Badge>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border bg-muted/20 text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-2.5">Invoice #</th>
+                    <th className="px-4 py-2.5">Issued Date</th>
+                    <th className="px-4 py-2.5">Due Date</th>
+                    <th className="px-4 py-2.5 text-right">Amount</th>
+                    <th className="px-4 py-2.5 text-right">Paid</th>
+                    <th className="px-4 py-2.5">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {invoices.map((inv) => (
+                    <tr key={inv.id}>
+                      <td className="px-4 py-3 font-mono font-medium">{inv.number}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{shortDate(inv.issued_at)}</td>
+                      <td className="px-4 py-3 text-muted-foreground">{shortDate(inv.due_date)}</td>
+                      <td className="px-4 py-3 text-right font-mono font-medium">
+                        {inr(inv.amount)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono text-emerald-600 font-medium">
+                        {inr(inv.amount_paid)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge
+                          variant={inv.status === "paid" ? "default" : "outline"}
+                          className="text-[10px] uppercase"
+                        >
+                          {inv.status}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Panel>
         </TabsContent>
 

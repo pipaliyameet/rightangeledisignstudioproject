@@ -462,18 +462,18 @@ export async function listMedia(req: Request, res: Response, next: NextFunction)
     const { projectId, roomId, category, visibility, isFeatured, isCover, isHomepageVisible } = req.query;
     const mediaCol = await getCollection<MediaDoc>("media");
 
-    let query: any = {};
-    if (projectId) {
-      query.projectId = projectId;
+    const query: any = {};
+    if (typeof projectId === "string" && projectId.trim()) {
+      query.projectId = projectId.trim();
     }
-    if (roomId) {
-      query.roomId = roomId;
+    if (typeof roomId === "string" && roomId.trim()) {
+      query.roomId = roomId.trim();
     }
-    if (category && category !== "all") {
-      query.category = category;
+    if (typeof category === "string" && category !== "all" && category.trim()) {
+      query.category = category.trim();
     }
-    if (visibility) {
-      query.visibility = visibility;
+    if (typeof visibility === "string" && visibility.trim()) {
+      query.visibility = visibility.trim();
     }
     if (!req.user?.isStaff) {
       query.visibility = "website";
@@ -1151,16 +1151,25 @@ export async function getGoogleOAuthUrlHandler(req: Request, res: Response) {
 
   const redirectUri = env.GOOGLE_REDIRECT_URI || `${req.protocol}://${req.get("host")}/api/media/oauth-callback`;
   const { google } = await import("googleapis");
+  const jwtLib = await import("jsonwebtoken");
   const oauth2Client = new google.auth.OAuth2(
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
     redirectUri,
   );
 
+  // Signed short-lived OAuth state token to prevent OAuth CSRF
+  const oauthState = jwtLib.default.sign(
+    { purpose: "drive_oauth", userId: req.user?.id || "admin" },
+    env.JWT_SECRET,
+    { algorithm: "HS256", expiresIn: "10m" },
+  );
+
   const authUrl = oauth2Client.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
     scope: ["https://www.googleapis.com/auth/drive"],
+    state: oauthState,
   });
 
   if (req.query.redirect === "true" || req.query.direct === "true") {
@@ -1176,8 +1185,23 @@ export async function getGoogleOAuthUrlHandler(req: Request, res: Response) {
 export async function googleOAuthCallbackHandler(req: Request, res: Response) {
   try {
     const code = req.query.code as string;
+    const state = req.query.state as string;
     if (!code) {
       return res.status(400).send("<h3>Authorization code missing. Please try connecting again.</h3>");
+    }
+
+    if (!state) {
+      return res.status(403).send("<h3>Invalid OAuth state. Please restart Drive connection from Studio Media.</h3>");
+    }
+
+    try {
+      const jwtLib = await import("jsonwebtoken");
+      const verified: any = jwtLib.default.verify(state, env.JWT_SECRET, { algorithms: ["HS256"] });
+      if (verified?.purpose !== "drive_oauth") {
+        return res.status(403).send("<h3>Invalid OAuth state purpose.</h3>");
+      }
+    } catch {
+      return res.status(403).send("<h3>Expired or invalid OAuth state. Please retry from Studio Media.</h3>");
     }
 
     const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = env;

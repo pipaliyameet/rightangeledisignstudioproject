@@ -109,7 +109,73 @@ function DocumentsPage() {
         </div>
       </div>
 
-      <div className="rounded border border-border bg-card overflow-hidden">
+      {/* Mobile Card List */}
+      <div className="space-y-3 md:hidden">
+        {filteredDocs.map((doc) => (
+          <div key={doc.id} className="rounded-lg border border-border bg-card p-4 space-y-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="flex size-9 items-center justify-center rounded bg-accent/15 text-accent shrink-0">
+                  <FileText className="size-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-medium text-sm text-foreground break-words">{doc.title}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                    {doc.project_title || doc.project_name} · {doc.category}
+                  </p>
+                </div>
+              </div>
+              <Badge
+                variant={doc.is_approved ? "default" : "secondary"}
+                className="text-[10px] font-mono shrink-0"
+              >
+                {doc.version}
+              </Badge>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground border-t border-border/60 pt-2.5">
+              <span className="font-mono">
+                {doc.file_size} · {doc.file_type} · {shortDate(doc.upload_date || doc.uploaded_at)}
+              </span>
+              <span
+                className={`font-medium flex items-center gap-1 ${
+                  doc.is_approved ? "text-success" : "text-accent"
+                }`}
+              >
+                {doc.is_approved ? (
+                  <CheckCircle2 className="size-3.5" />
+                ) : (
+                  <Clock className="size-3.5" />
+                )}
+                {(doc.status || (doc.is_approved ? "approved" : "review_pending")).replace(/_/g, " ")}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <Button
+                size="sm"
+                variant="outline"
+                className="flex-1 h-10 text-xs"
+                onClick={() => toggleApproval(doc.id)}
+              >
+                {doc.is_approved ? "Revoke Approval" : "Mark Approved"}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-10 px-3.5 text-xs"
+                aria-label={`Download ${doc.title}`}
+                onClick={() => toast.info(`Downloading ${doc.title}...`)}
+              >
+                <Download className="size-4" />
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded border border-border bg-card overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/20 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">

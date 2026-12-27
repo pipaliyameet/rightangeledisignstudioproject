@@ -688,9 +688,17 @@ export const mediaService = {
       isUnlimited: boolean;
       accountEmail?: string | null;
     } | null;
+    needsOAuthReconnect?: boolean;
     error?: string;
   }> {
     return api.get("/media/drive-status");
+  },
+
+  async getConnectDriveUrl(): Promise<{
+    authUrl: string;
+    redirectUri: string;
+  }> {
+    return api.get("/media/connect-google-drive");
   },
 
   async syncDrive(): Promise<{

@@ -116,7 +116,7 @@ function SiteManagementPage() {
                   )}
 
                   {log.materials_received && (
-                    <div className="flex items-start gap-2 text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded border border-emerald-200 dark:border-emerald-800">
+                    <div className="flex items-start gap-2 text-success bg-success/10 p-3 rounded border border-success/30">
                       <Package className="h-4 w-4 shrink-0 mt-0.5" />
                       <div>
                         <span className="font-semibold">Materials Received On-Site:</span>

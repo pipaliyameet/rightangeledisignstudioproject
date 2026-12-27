@@ -11,19 +11,19 @@ export function SiteFooter() {
   const { phone, telHref, whatsappNumber } = useSiteContact();
 
   return (
-    <footer className="border-t border-border bg-card/60 text-foreground transition-colors">
-      <div className="mx-auto max-w-[1720px] px-4 sm:px-8 lg:px-12 xl:px-16 pt-7 pb-24 sm:pt-10 sm:pb-24 lg:pb-10">
-        <div className="grid gap-7 sm:gap-8 lg:grid-cols-12 items-start">
+    <footer className="border-t border-border bg-surface text-foreground">
+      <div className="mx-auto max-w-[1720px] px-4 sm:px-8 lg:px-12 xl:px-16 pt-10 pb-24 sm:pt-12 sm:pb-24 lg:pb-12">
+        <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 items-start">
           {/* Studio Brand & Bio */}
-          <div className="lg:col-span-4 space-y-2.5">
+          <div className="lg:col-span-4 space-y-3.5">
             <Link to="/" className="inline-block">
-              <BrandLogo variant="horizontal" size="md" />
+              <BrandLogo variant="horizontal" theme="auto" size="md" />
             </Link>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground font-light">
+            <p className="max-w-sm text-sm leading-relaxed text-text-secondary">
               A private interior architecture and design studio detailing residences, sky penthouses, and
               bespoke commercial venues around daylight, natural stone and quiet craft.
             </p>
-            <p className="text-xs text-muted-foreground/80 tracking-wide font-light">
+            <p className="text-xs text-text-secondary tracking-wide font-medium">
               Jetpur · Rajkot · Ahmedabad
             </p>
             <p className="text-sm sm:text-base font-display font-semibold text-accent tracking-wide">
@@ -36,7 +36,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook"
-                className="flex size-9 items-center justify-center border border-border/80 text-muted-foreground transition-colors hover:border-[#1877F2] hover:text-[#1877F2]"
+                className="flex size-10 items-center justify-center rounded border border-border bg-surface-elevated text-text-secondary transition-colors hover:border-[#1877F2] hover:text-[#1877F2]"
               >
                 <Facebook className="size-4" />
               </a>
@@ -45,7 +45,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="flex size-9 items-center justify-center border border-border/80 text-muted-foreground transition-colors hover:border-accent hover:text-accent"
+                className="flex size-10 items-center justify-center rounded border border-border bg-surface-elevated text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
                 <Instagram className="size-4" />
               </a>
@@ -54,14 +54,14 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="flex size-9 items-center justify-center border border-border/80 text-muted-foreground transition-colors hover:border-accent hover:text-accent"
+                className="flex size-10 items-center justify-center rounded border border-border bg-surface-elevated text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
                 <MessageSquare className="size-4" />
               </a>
               <a
                 href={`mailto:${STUDIO_DETAILS.email || "rightangle011@gmail.com"}`}
                 aria-label="Email"
-                className="flex size-9 items-center justify-center border border-border/80 text-muted-foreground transition-colors hover:border-accent hover:text-accent"
+                className="flex size-10 items-center justify-center rounded border border-border bg-surface-elevated text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
                 <Mail className="size-4" />
               </a>
@@ -71,25 +71,25 @@ export function SiteFooter() {
 
           {/* Clean Primary Navigation */}
           <div className="lg:col-span-2">
-            <p className="eyebrow text-foreground/80">Navigation</p>
-            <ul className="mt-2.5 space-y-2 text-xs uppercase tracking-[0.16em]">
+            <p className="eyebrow text-foreground">Navigation</p>
+            <ul className="mt-3.5 space-y-2.5 text-xs uppercase tracking-[0.14em] font-medium">
               <li>
-                <Link to="/" className="text-muted-foreground hover:text-accent transition-colors">
+                <Link to="/" className="text-text-secondary hover:text-accent transition-colors">
                   Home Page
                 </Link>
               </li>
               <li>
-                <Link to="/gallery" className="text-muted-foreground hover:text-accent transition-colors">
+                <Link to="/gallery" className="text-text-secondary hover:text-accent transition-colors">
                   Gallery
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="text-muted-foreground hover:text-accent transition-colors">
+                <Link to="/services" className="text-text-secondary hover:text-accent transition-colors">
                   Services
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="text-muted-foreground hover:text-accent transition-colors">
+                <Link to="/contact" className="text-text-secondary hover:text-accent transition-colors">
                   Contact
                 </Link>
               </li>
@@ -97,14 +97,14 @@ export function SiteFooter() {
           </div>
 
           {/* Studios & Consultation */}
-          <div className="lg:col-span-6 space-y-3 text-sm">
+          <div className="lg:col-span-6 space-y-4 text-sm">
             <div>
-              <p className="eyebrow text-foreground/80">Our Studios</p>
-              <div className="mt-2.5 grid gap-3 sm:grid-cols-2 text-xs leading-relaxed text-muted-foreground">
-                <div>
+              <p className="eyebrow text-foreground">Our Studios</p>
+              <div className="mt-3.5 grid gap-4 sm:grid-cols-2 text-xs leading-relaxed text-text-secondary">
+                <div className="space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground">Jetpur Studio (HQ)</p>
-                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-accent/15 text-accent font-semibold">HQ</span>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent font-semibold">HQ</span>
                   </div>
                   <p>
                     <a
@@ -117,14 +117,14 @@ export function SiteFooter() {
                       1st Floor, Shree Nathji Complex, Junagadh Road, Jetpur - 360370 ↗
                     </a>
                   </p>
-                  <a href={telHref} className="mt-0.5 inline-block text-accent font-mono font-semibold hover:underline">
+                  <a href={telHref} className="pt-0.5 inline-block text-accent font-mono font-semibold hover:underline">
                     📞 {phone}
                   </a>
                 </div>
-                <div>
+                <div className="space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground">Rajkot Studio</p>
-                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-stone-200 dark:bg-stone-800 text-foreground font-semibold">Studio</span>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-surface-secondary text-foreground font-semibold">Studio</span>
                   </div>
                   <p>
                     <a
@@ -137,28 +137,28 @@ export function SiteFooter() {
                       919, RK Empire, Near Mavdi Bridge, 150 Ft. Ring Road, Rajkot - 360004 ↗
                     </a>
                   </p>
-                  <a href={telHref} className="mt-0.5 inline-block text-accent font-mono font-semibold hover:underline">
+                  <a href={telHref} className="pt-0.5 inline-block text-accent font-mono font-semibold hover:underline">
                     📞 {phone}
                   </a>
                 </div>
-                <div className="sm:col-span-2">
+                <div className="sm:col-span-2 space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground">Ahmedabad Studio</p>
-                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">Coming Soon</span>
+                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-warning/15 text-warning font-semibold">Coming Soon</span>
                   </div>
                   <p>Upcoming Studio Office (Opening Soon · On-Site Consultations Available)</p>
-                  <a href={telHref} className="mt-0.5 inline-block text-accent font-mono font-semibold hover:underline">
+                  <a href={telHref} className="pt-0.5 inline-block text-accent font-mono font-semibold hover:underline">
                     📞 {phone}
                   </a>
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-border/60">
+            <div className="pt-3 border-t border-divider">
               <Link
                 to="/contact"
                 hash="consultation"
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-foreground font-semibold hover:text-accent transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-primary-foreground font-semibold hover:bg-accent hover:text-accent-foreground transition-colors"
               >
                 Book a Consultation <ArrowUpRight className="size-3.5" />
               </Link>
@@ -167,10 +167,10 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4 text-xs text-muted-foreground">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-5 text-xs text-text-secondary">
           <p>© {currentYear} Right Angle Design Studio. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <span className="text-muted-foreground/80">Interior Architecture & Design Practice</span>
+            <span className="text-text-muted">Interior Architecture & Design Practice</span>
           </div>
         </div>
       </div>

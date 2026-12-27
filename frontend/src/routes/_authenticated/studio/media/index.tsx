@@ -35,7 +35,6 @@ import {
   Tags,
   CheckSquare,
   Square,
-  HardDrive,
   Film,
   Pause,
   Play,
@@ -101,16 +100,6 @@ const POPULAR_PROJECTS = [
   { id: "studio-archive", title: "Studio Archive & Material Lab" },
 ];
 
-function formatStorageSize(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "0 MB";
-  const gb = bytes / (1024 * 1024 * 1024);
-  if (gb >= 1) {
-    return `${gb.toFixed(gb >= 10 ? 1 : 2)} GB`;
-  }
-  const mb = bytes / (1024 * 1024);
-  return `${mb.toFixed(1)} MB`;
-}
-
 export function MediaLibraryPage() {
   const queryClient = useQueryClient();
 
@@ -133,7 +122,7 @@ export function MediaLibraryPage() {
   const { data: driveStatus } = useQuery({
     queryKey: ["media", "drive-status"],
     queryFn: () => mediaService.getDriveStatus(),
-    staleTime: 60_000,
+    staleTime: 5 * 60_000,
   });
 
   const driveFolderUrl = driveStatus?.rootFolderId
@@ -764,7 +753,7 @@ export function MediaLibraryPage() {
               href={driveFolderUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded border border-emerald-600/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 dark:text-emerald-300 dark:hover:bg-emerald-600 dark:hover:text-white font-medium text-xs h-9 px-3.5 cursor-pointer transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded border border-emerald-600/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 font-medium text-xs min-h-[40px] px-3.5 cursor-pointer transition-all shadow-xs"
               title="Open Google Drive storage folder"
             >
               <FolderOpen className="size-3.5" />
@@ -777,7 +766,7 @@ export function MediaLibraryPage() {
                 resetForm();
                 setIsAddModalOpen(true);
               }}
-              className="bg-accent text-accent-foreground hover:bg-accent/90 gap-1.5 shadow-sm font-medium text-xs h-9 px-4 cursor-pointer"
+              className="bg-accent text-accent-foreground hover:bg-accent/90 gap-1.5 shadow-sm font-medium text-xs min-h-[40px] px-4 cursor-pointer"
             >
               <Upload className="size-4" />
               <span>Upload Photos / Videos</span>
@@ -786,7 +775,7 @@ export function MediaLibraryPage() {
             <Link
               to="/"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded border border-border bg-card h-9 px-3.5 text-xs text-foreground font-medium hover:border-accent hover:text-accent transition-colors"
+              className="inline-flex items-center gap-1.5 rounded border border-border bg-card min-h-[40px] px-3.5 text-xs text-foreground font-medium hover:border-accent hover:text-accent transition-colors"
             >
               <Globe className="size-3.5" />
               <span>View Homepage</span>
@@ -796,76 +785,6 @@ export function MediaLibraryPage() {
         }
       />
 
-      {/* Google Drive Live Storage Bar */}
-      {driveStatus?.storageQuota && (
-        <div className="mb-5 rounded-lg border border-accent/35 bg-accent/5 p-3 sm:p-3.5 space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 sm:gap-2 font-medium text-foreground min-w-0">
-              <HardDrive className="size-3.5 text-accent shrink-0" />
-              <span className="truncate">Google Drive Storage</span>
-              {driveStatus.storageQuota.accountEmail && (
-                <span className="hidden sm:inline text-[11px] font-mono text-muted-foreground truncate">
-                  ({driveStatus.storageQuota.accountEmail})
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 font-mono text-[11px] shrink-0">
-              <span className="font-semibold text-foreground whitespace-nowrap">
-                {formatStorageSize(driveStatus.storageQuota.usageBytes)}
-                {!driveStatus.storageQuota.isUnlimited && driveStatus.storageQuota.limitBytes
-                  ? ` / ${formatStorageSize(driveStatus.storageQuota.limitBytes)}`
-                  : " used"}
-              </span>
-              {driveStatus.storageQuota.usedPercent !== null && (
-                <span
-                  className={`rounded px-1.5 py-0.5 font-bold ${
-                    driveStatus.storageQuota.usedPercent >= 90
-                      ? "bg-destructive/15 text-destructive"
-                      : driveStatus.storageQuota.usedPercent >= 75
-                        ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
-                        : "bg-accent/20 text-accent"
-                  }`}
-                >
-                  {driveStatus.storageQuota.usedPercent}%
-                </span>
-              )}
-            </div>
-          </div>
-
-          {!driveStatus.storageQuota.isUnlimited && (
-            <Progress
-              value={driveStatus.storageQuota.usedPercent ?? 0}
-              className={`h-2.5 bg-background/80 border border-border/60 ${
-                (driveStatus.storageQuota.usedPercent ?? 0) >= 90
-                  ? "[&>div]:bg-destructive"
-                  : (driveStatus.storageQuota.usedPercent ?? 0) >= 75
-                    ? "[&>div]:bg-amber-500"
-                    : ""
-              }`}
-            />
-          )}
-
-          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
-            <span className="truncate min-w-0 flex-1">
-              {driveStatus.storageQuota.isUnlimited
-                ? "Unlimited Workspace storage"
-                : driveStatus.storageQuota.freeBytes !== null
-                  ? `${formatStorageSize(driveStatus.storageQuota.freeBytes)} free remaining`
-                  : "Storage quota active"}
-              {driveStatus.storageQuota.usageInDriveTrashBytes > 0 && (
-                <span className="hidden sm:inline ml-2 text-muted-foreground/80">
-                  • Trash: {formatStorageSize(driveStatus.storageQuota.usageInDriveTrashBytes)}
-                </span>
-              )}
-            </span>
-            <span className="font-mono shrink-0 text-[10px] sm:text-[11px] whitespace-nowrap">
-              Drive: {formatStorageSize(driveStatus.storageQuota.usageInDriveBytes)}
-            </span>
-          </div>
-        </div>
-      )}
-
       {/* Filter and Category Bar */}
       <div className="my-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -873,7 +792,7 @@ export function MediaLibraryPage() {
           <div className="no-scrollbar flex sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1.5 sm:pb-0 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 w-[calc(100%+1.75rem)] sm:w-auto [&>button]:shrink-0">
             <button
               onClick={() => setCategory("all")}
-              className={`rounded border px-3 py-1 text-xs transition-colors cursor-pointer ${
+              className={`min-h-[36px] rounded border px-3 py-1.5 text-xs transition-colors cursor-pointer ${
                 category === "all"
                   ? "border-accent bg-accent/20 text-foreground font-semibold"
                   : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border/80"
@@ -1783,7 +1702,7 @@ export function MediaLibraryPage() {
             {/* Selected thumbnails preview strip */}
             {selectedAssetsList.length > 0 && (
               <div className="rounded border border-border bg-muted/40 p-2.5 space-y-2">
-                <div className="grid grid-cols-6 gap-1.5">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
                   {selectedAssetsList.slice(0, 11).map((item: any) => (
                     <div
                       key={getAssetSelectionId(item)}
@@ -2057,7 +1976,7 @@ export function MediaLibraryPage() {
               {deletingCategory && (
                 <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="size-7 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="size-7 rounded-full bg-warning/15 text-warning flex items-center justify-center shrink-0 mt-0.5">
                       <AlertTriangle className="size-4" />
                     </div>
                     <div className="space-y-0.5 min-w-0">
@@ -2066,7 +1985,7 @@ export function MediaLibraryPage() {
                       </p>
                       <p className="text-muted-foreground">
                         {(deletingCategory.photoCount ?? 0) > 0 ? (
-                          <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                          <span className="font-medium text-success">
                             {deletingCategory.photoCount} photo(s) in this category will NOT be deleted (kept in All Vault Photos).
                           </span>
                         ) : (
