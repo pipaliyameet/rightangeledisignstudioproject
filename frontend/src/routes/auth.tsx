@@ -451,11 +451,11 @@ function AuthPage() {
 
               {/* Form Title */}
               <div className="mt-6">
-                <h1 className="text-xl sm:text-2xl font-display font-normal text-foreground tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-display font-medium text-foreground tracking-tight">
                   Sign In to Your Account
                 </h1>
-                <p className="mt-1.5 text-xs sm:text-sm text-foreground/80 font-normal leading-relaxed">
-                  Sign in with Google to access your saved inspirations and client profile, or use studio admin credentials below.
+                <p className="mt-1.5 font-sans text-sm text-text-secondary leading-relaxed">
+                  Sign in with Google to view your saved inspirations, or use your studio credentials below.
                 </p>
               </div>
 
@@ -487,7 +487,7 @@ function AuthPage() {
               {/* Form Render */}
               <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
                 <div>
-                  <Label className="eyebrow flex items-center gap-1.5 text-xs text-foreground font-semibold mb-1">
+                  <Label className="font-sans flex items-center gap-1.5 text-xs text-foreground font-semibold mb-1.5">
                     <Mail className="size-3.5 text-accent" />
                     Email Address
                   </Label>
@@ -506,7 +506,7 @@ function AuthPage() {
                 </div>
 
                 <div>
-                  <Label className="eyebrow flex items-center gap-1.5 text-xs text-foreground font-semibold mb-1">
+                  <Label className="font-sans flex items-center gap-1.5 text-xs text-foreground font-semibold mb-1.5">
                     <Lock className="size-3.5 text-accent" />
                     Password
                   </Label>
@@ -610,11 +610,11 @@ function AuthPage() {
                 <Building2 className="size-3.5" />
                 <span>Right Angle Design Studio</span>
               </div>
-              <p className="font-display text-xl font-normal leading-snug drop-shadow-xs">
-                Bespoke Interior Architecture & Project Command
+              <p className="font-display text-2xl font-medium leading-snug drop-shadow-xs">
+                Interior Architecture & Project Command
               </p>
-              <p className="text-sm text-white/95 font-normal mt-1.5 drop-shadow-xs leading-relaxed">
-                Restricted access for certified studio architects, partners, and authorized client representatives.
+              <p className="font-sans text-sm text-white/95 font-normal mt-1.5 drop-shadow-xs leading-relaxed">
+                Dedicated access for studio architects, team members, and client representatives.
               </p>
             </div>
           </div>

@@ -25,8 +25,6 @@ import {
 } from "lucide-react";
 import { PublicShell } from "@/components/site/PublicShell";
 import {
-  GOOGLE_DRIVE_PHOTOS,
-  getPaginatedGoogleDrivePhotos,
   getPublicGalleryPhotos,
   PUBLIC_DRIVE_FOLDER_URL,
   isVideoMedia,
@@ -43,9 +41,24 @@ import { mediaService } from "@/services/media.service";
 import { buildSeoHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/gallery")({
-  loader: async () => {
+  loader: async ({ context }) => {
     try {
-      return await getPublicGalleryPhotos({ page: 1, limit: 1 });
+      return await context.queryClient.ensureQueryData({
+        queryKey: [
+          "public-gallery",
+          { category: "All", categoryId: undefined, tag: "All", search: "", page: 1, limit: 24, sortBy: "default" },
+        ],
+        queryFn: () =>
+          getPublicGalleryPhotos({
+            category: "All",
+            tag: "All",
+            search: "",
+            page: 1,
+            limit: 24,
+            sortBy: "default",
+          }),
+        staleTime: 1000 * 60 * 2,
+      });
     } catch {
       return null;
     }
@@ -615,12 +628,12 @@ function GalleryPage() {
         <div className="mt-20 rounded border border-border bg-card/40 p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div>
             <p className="eyebrow mb-2">Studio Commissions</p>
-            <h3 className="font-display text-2xl sm:text-3xl text-foreground font-light">
-              Commission bespoke architecture for your residence.
+            <h3 className="section-h2 text-foreground font-medium">
+              Interior architecture tailored to your home.
             </h3>
-            <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-xl">
-              From stone dry-laying to handcrafted fumed oak millwork, we manage complete turnkey
-              interiors across Mumbai, Ahmedabad, Surat, and beyond.
+            <p className="mt-2 font-sans text-sm text-text-secondary max-w-xl">
+              From stone selection to custom oak joinery, we manage complete turnkey
+              interiors across Gujarat and pan-India.
             </p>
           </div>
           <Link
@@ -1009,7 +1022,7 @@ function PhotoCardItem({
 
         {/* Bottom Details on Image - revealed smoothly on hover */}
         <div className="absolute bottom-3 left-3 right-3 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-          <p className="font-display text-sm font-medium leading-snug line-clamp-1">{photo.title}</p>
+          <p className="font-sans text-sm font-semibold leading-snug line-clamp-1">{photo.title}</p>
           <p className="text-[11px] text-white/75 mt-0.5">
             {photo.projectTitle} · {photo.location}
           </p>

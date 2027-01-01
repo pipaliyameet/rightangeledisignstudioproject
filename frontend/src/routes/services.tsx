@@ -151,13 +151,13 @@ function ServicesPage() {
               {/* Eyebrow */}
               <div className="flex items-center gap-2">
                 <span className="size-2 rounded-full bg-accent animate-pulse" />
-                <p className="text-xs uppercase tracking-[0.2em] font-semibold text-accent">
-                  {settings.servicesEyebrow || "STUDIO DISCIPLINES & TURNKEY EXECUTION"}
+                <p className="eyebrow">
+                  {settings.servicesEyebrow || "DESIGN. DETAIL. DELIVER."}
                 </p>
               </div>
 
               {/* Editorial Heading */}
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-normal text-foreground tracking-tight leading-[1.08]">
+              <h1 className="section-h1 font-medium text-foreground">
                 {settings.servicesHeading || "Design that is drawn, costed, and built with integrity."}
               </h1>
 
@@ -199,10 +199,10 @@ function ServicesPage() {
                   Inquire For Project <ArrowRight className="size-3.5" />
                 </Link>
                 <div className="inline-flex items-baseline gap-3 rounded-lg border border-accent/30 bg-accent/10 px-5 py-2.5">
-                  <span className="font-display text-2xl sm:text-3xl font-bold text-accent leading-none">
+                  <span className="font-sans text-2xl sm:text-3xl font-bold text-accent leading-none">
                     {STUDIO_YEARS_EXPERIENCE} Yrs
                   </span>
-                  <span className="text-xs sm:text-sm font-medium text-foreground tracking-wide">
+                  <span className="text-xs sm:text-sm font-sans font-medium text-foreground tracking-wide">
                     Experience · Since 2011
                   </span>
                 </div>
@@ -218,8 +218,8 @@ function ServicesPage() {
         </div>
       </section>
 
-      {/* Services Catalogue with Adaptive Photo Sizing */}
-      <div id="services-catalog" className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16 py-12 space-y-14">
+      {/* Services Catalogue */}
+      <div id="services-catalog" className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16 py-10 sm:py-14 space-y-8">
         {isServicesError ? (
           <div className="rounded border border-destructive/30 bg-destructive/5 py-16 text-center px-6">
             <p className="font-display text-xl text-foreground font-light">Unable to load studio services.</p>
@@ -260,16 +260,21 @@ function ServicesPage() {
             service._id ||
             `service-${idx}`;
 
+          const rawShort = (service.shortDesc || "").trim();
+          const rawFull = (service.fullDesc || "").trim();
+          const hasDistinctFull = Boolean(rawFull && rawFull !== rawShort);
+          const primaryDescription = hasDistinctFull ? rawFull : rawShort;
+
           return (
             <div
               key={service._id || service.number || idx}
               id={anchor}
-              className="border-b border-border/70 pb-10 scroll-mt-24"
+              className="rounded-2xl border border-border bg-surface-elevated p-5 sm:p-8 lg:p-10 shadow-xs scroll-mt-24"
             >
-              <div className="grid gap-10 lg:grid-cols-12 items-center">
+              <div className="grid gap-8 lg:grid-cols-12 items-center">
                 {/* Image */}
-                <div className={isEven ? "lg:col-span-7" : "lg:col-span-7 lg:order-2"}>
-                  <div className="aspect-[16/10] w-full overflow-hidden bg-stone group rounded border border-border/60 shadow-sm">
+                <div className={isEven ? "lg:col-span-6 xl:col-span-7" : "lg:col-span-6 xl:col-span-7 lg:order-2"}>
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-stone group rounded-xl border border-border/60 shadow-sm">
                     <DriveImage
                       priority={idx === 0}
                       targetWidth={1000}
@@ -284,29 +289,28 @@ function ServicesPage() {
 
                 {/* Details */}
                 <div
-                  className={isEven ? "lg:col-span-5 lg:pl-4" : "lg:col-span-5 lg:order-1 lg:pr-4"}
+                  className={isEven ? "lg:col-span-6 xl:col-span-5 lg:pl-4" : "lg:col-span-6 xl:col-span-5 lg:order-1 lg:pr-4"}
                 >
-                  <span className="text-xs uppercase tracking-[0.08em] text-accent font-semibold">
+                  <span className="eyebrow">
                     Service {service.number || `0${idx + 1}`}
                   </span>
-                  <h2 className="mt-2 font-display text-3xl sm:text-4xl text-foreground font-medium">
+                  <h2 className="mt-2 section-h2 text-foreground font-medium">
                     {service.title}
                   </h2>
-                  <p className="mt-2 text-sm sm:text-base text-text-secondary font-medium leading-relaxed">
-                    {service.shortDesc}
-                  </p>
 
-                  <p className="mt-4 text-base leading-relaxed text-foreground/90 font-normal">
-                    {service.fullDesc || service.shortDesc}
-                  </p>
+                  {primaryDescription && (
+                    <p className="mt-3 text-sm sm:text-base leading-relaxed text-text-secondary font-normal">
+                      {primaryDescription}
+                    </p>
+                  )}
 
                   {/* Included Deliverables */}
                   {service.deliverables && service.deliverables.length > 0 && (
-                    <div className="mt-6 border-t border-divider pt-6">
-                      <p className="text-xs sm:text-sm uppercase tracking-[0.06em] text-foreground font-semibold mb-3">
+                    <div className="mt-5 border-t border-divider pt-5">
+                      <p className="text-xs uppercase tracking-[0.08em] text-foreground font-semibold mb-3">
                         What Is Included:
                       </p>
-                      <ul className="space-y-2.5 text-sm text-text-secondary font-normal">
+                      <ul className="space-y-2 text-sm text-text-secondary font-normal">
                         {service.deliverables.map((item, incIdx) => (
                           <li key={incIdx} className="flex items-start gap-2.5">
                             <Check className="size-4 text-accent shrink-0 mt-0.5" />
@@ -318,18 +322,18 @@ function ServicesPage() {
                   )}
 
                   {/* CTAs */}
-                  <div className="mt-8 flex flex-wrap items-center gap-4">
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Link
                       to="/contact"
                       hash="consultation"
-                      className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-xs sm:text-sm uppercase tracking-[0.08em] text-primary-foreground font-semibold hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer shadow-xs"
+                      className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-xs uppercase tracking-[0.08em] text-primary-foreground font-semibold hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer shadow-xs whitespace-nowrap"
                     >
                       <span>Inquire For Project</span>
                       <ArrowRight className="size-3.5" />
                     </Link>
                     <Link
                       to="/gallery"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-elevated px-5 py-3 text-xs sm:text-sm uppercase tracking-[0.08em] text-foreground hover:border-accent hover:text-accent font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-5 py-2.5 text-xs uppercase tracking-[0.08em] text-foreground hover:border-accent hover:text-accent font-semibold transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span>View Related Works</span>
                       <ArrowUpRight className="size-3.5" />
@@ -343,10 +347,10 @@ function ServicesPage() {
       </div>
 
       {/* Philosophy Callout */}
-      <section className="border-t border-border bg-card/40 py-14 sm:py-20">
-        <div className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16 text-center max-w-3xl">
+      <section className="border-t border-border bg-surface py-14 sm:py-20">
+        <div className="mx-auto max-w-3xl px-5 sm:px-8 text-center">
           <p className="eyebrow">{settings.commitmentEyebrow || "Engagement Commitment"}</p>
-          <h2 className="mt-4 font-display text-3xl sm:text-5xl font-normal text-foreground">
+          <h2 className="mt-4 section-h2 font-medium text-foreground">
             {settings.commitmentHeading || "No Hidden Fees. No Ambiguity."}
           </h2>
           <p className="mt-6 text-base leading-relaxed text-foreground/85 font-normal">

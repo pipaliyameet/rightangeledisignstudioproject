@@ -35,11 +35,12 @@
 }
 
 @theme inline {
-  --font-display: "City Blueprint", "CityBlueprint", ui-sans-serif, system-ui, sans-serif;
-  --font-editorial: "City Blueprint", "CityBlueprint", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "City Blueprint", "CityBlueprint", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "City Blueprint", "CityBlueprint", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "City Blueprint", "CityBlueprint", ui-monospace, monospace, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-editorial: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-architect: "City Blueprint", "CityBlueprint", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -113,33 +114,33 @@
   /* Core Brand Surfaces — Warm Architectural Light */
   --plaster: #FBFAF7;
   --stone: #EAE4DA;
-  --ink: #25231F;
+  --ink: #292B28;
   --ink-foreground: #FBFAF7;
-  --brass: #806044;
-  --brass-foreground: #FBFAF7;
+  --brass: #B4774D;
+  --brass-foreground: #FFFFFF;
 
   /* Semantic Colour Tokens (Light Only) */
-  --background: #F5F2EB;
+  --background: #F5F2EC;
   --surface: #FBFAF7;
   --surface-secondary: #EAE4DA;
   --surface-elevated: #FFFFFF;
-  --foreground: #25231F;
-  --text-primary: #25231F;
-  --text-secondary: #625D55;
-  --text-muted: #68635A;
+  --foreground: #252521;
+  --text-primary: #252521;
+  --text-secondary: #625E57;
+  --text-muted: #77736C;
   --card: #FFFFFF;
-  --card-foreground: #25231F;
+  --card-foreground: #252521;
   --popover: #FFFFFF;
-  --popover-foreground: #25231F;
-  --primary: #25231F;
+  --popover-foreground: #252521;
+  --primary: #292B28;
   --primary-foreground: #FBFAF7;
   --secondary: #EAE4DA;
-  --secondary-foreground: #25231F;
+  --secondary-foreground: #252521;
   --muted: #EAE4DA;
-  --muted-foreground: #68635A;
-  --accent: #806044;
-  --accent-hover: #6E5138;
-  --accent-secondary: #A58A6B;
+  --muted-foreground: #625E57;
+  --accent: #B4774D;
+  --accent-hover: #995F38;
+  --accent-secondary: #C89B78;
   --accent-foreground: #FFFFFF;
   --destructive: #B43C2E;
   --destructive-foreground: #FFFFFF;
@@ -148,38 +149,38 @@
   --success-foreground: #FFFFFF;
   --warning: #9A631B;
   --warning-foreground: #FFFFFF;
-  --border: #D9D1C5;
-  --divider: #E7E0D6;
+  --border: #DDD6CA;
+  --divider: #E9E3D9;
   --input-background: #FFFFFF;
-  --input-border: #D9D1C5;
-  --input: #D9D1C5;
-  --ring: #806044;
-  --focus-ring: #806044;
-  --overlay: rgba(37, 35, 31, 0.68);
+  --input-border: #D6CEC0;
+  --input: #D6CEC0;
+  --ring: #B4774D;
+  --focus-ring: #B4774D;
+  --overlay: rgba(37, 37, 33, 0.68);
   --disabled: #B8B1A6;
 
-  --chart-1: #806044;
-  --chart-2: #625D55;
+  --chart-1: #B4774D;
+  --chart-2: #625E57;
   --chart-3: #2E6F4E;
-  --chart-4: #A58A6B;
+  --chart-4: #C89B78;
   --chart-5: #B43C2E;
 
   /* Unified Light Architectural Admin Sidebar */
   --sidebar: #FBFAF7;
-  --sidebar-foreground: #25231F;
-  --sidebar-primary: #806044;
+  --sidebar-foreground: #252521;
+  --sidebar-primary: #B4774D;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #EAE4DA;
-  --sidebar-accent-foreground: #25231F;
-  --sidebar-border: #D9D1C5;
-  --sidebar-ring: #806044;
+  --sidebar-accent-foreground: #252521;
+  --sidebar-border: #DDD6CA;
+  --sidebar-ring: #B4774D;
 
-  --shadow-elegant: 0 16px 40px -24px rgba(37, 35, 31, 0.14);
-  --shadow-lift: 0 2px 6px -2px rgba(37, 35, 31, 0.08);
+  --shadow-elegant: 0 16px 40px -24px rgba(37, 37, 33, 0.14);
+  --shadow-lift: 0 2px 6px -2px rgba(37, 37, 33, 0.08);
   --gradient-ink: linear-gradient(
     180deg,
-    rgba(37, 35, 31, 0) 0%,
-    rgba(37, 35, 31, 0.72) 100%
+    rgba(37, 37, 33, 0) 0%,
+    rgba(37, 37, 33, 0.72) 100%
   );
   --gradient-plaster: linear-gradient(
     160deg,
@@ -227,14 +228,11 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-size: 1.05rem;
-    line-height: 1.65;
-    letter-spacing: 0.01em;
-    word-spacing: 0.04em;
-    font-feature-settings: "ss01" 1;
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-synthesis: weight style;
     overflow-x: clip;
     position: relative;
     scrollbar-width: none;
@@ -270,16 +268,21 @@
   }
 
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+  }
+
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: 0.005em;
-    word-spacing: 0.03em;
-    line-height: 1.15;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
   }
 
   button,
@@ -289,54 +292,36 @@
   textarea {
     font-family: inherit;
   }
-
-  p,
-  span,
-  li,
-  label {
-    word-spacing: 0.03em;
-  }
-
-  /* Automatically elevate tiny font sizes (8px, 9px, 10px, 11px) for City Blueprint clarity */
-  [class*="text-[8px]"],
-  [class*="text-[9px]"],
-  [class*="text-[10px]"] {
-    font-size: 0.75rem !important; /* 12px min */
-    line-height: 1.15rem !important;
-    font-weight: 500 !important;
-  }
-
-  [class*="text-[11px]"] {
-    font-size: 0.8125rem !important; /* 13px */
-    line-height: 1.25rem !important;
-    font-weight: 500 !important;
-  }
-
-  /* Normalize wide tracking so words don't get disjointed in architectural drafting font */
-  [class*="tracking-[0.2"],
-  [class*="tracking-[0.3"],
-  [class*="tracking-widest"] {
-    letter-spacing: 0.08em !important;
-    word-spacing: 0.06em !important;
-  }
-
-  [class*="tracking-[0.1"] {
-    letter-spacing: 0.05em !important;
-    word-spacing: 0.04em !important;
-  }
 }
 
+/* ==========================================================================
+   Centralized Typography System Utilities
+   - Cormorant Garamond: Hero & major editorial section headings (.font-display / .font-editorial)
+   - Manrope: Navigation, body, cards, forms, buttons & admin UI (.font-sans)
+   - CityBlueprint: Selective architectural accent labels & codes (.font-architect)
+   ========================================================================== */
+
 @utility eyebrow {
+  font-family: var(--font-architect);
   font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  word-spacing: 0.06em;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-foreground);
+  color: var(--color-accent-hover);
   font-weight: 600;
 }
 
-@utility font-light {
-  font-weight: 400;
+@utility arch-label {
+  font-family: var(--font-architect);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+@utility font-architect {
+  font-family: var(--font-architect);
 }
 
 @utility font-editorial {
@@ -351,26 +336,51 @@
   font-family: var(--font-sans);
 }
 
+@utility font-serif {
+  font-family: var(--font-serif);
+}
+
 @utility font-mono {
   font-family: var(--font-mono);
 }
 
 @utility hero-headline {
-  font-size: clamp(2.5rem, 6.5vw, 6.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-}
-
-@utility section-h1 {
-  font-size: clamp(2.25rem, 4.5vw, 4.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.85rem);
+  font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
-@utility section-h2 {
-  font-size: clamp(1.85rem, 3.5vw, 3.25rem);
-  line-height: 1.15;
+@utility section-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
   letter-spacing: -0.015em;
+}
+
+@utility section-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 2.8vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+}
+
+@utility card-heading {
+  font-family: var(--font-sans);
+  font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+@utility admin-heading {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 @utility reveal {

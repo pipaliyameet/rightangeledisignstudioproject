@@ -170,7 +170,7 @@ function ClientsDirectoryPage() {
                             className="size-10 rounded-full object-cover border border-border shrink-0"
                           />
                         ) : (
-                          <div className="size-10 rounded-full bg-accent/20 border border-accent/40 text-accent flex items-center justify-center font-display font-semibold text-xs shrink-0">
+                          <div className="size-10 rounded-full bg-accent/20 border border-accent/40 text-accent flex items-center justify-center font-sans font-semibold text-xs shrink-0">
                             {client.fullName
                               .split(/\s+/)
                               .map((n) => n[0])
@@ -287,7 +287,7 @@ function ClientsDirectoryPage() {
                                 className="size-9 rounded-full object-cover border border-border shrink-0"
                               />
                             ) : (
-                              <div className="size-9 rounded-full bg-accent/20 border border-accent/40 text-accent flex items-center justify-center font-display font-semibold text-xs shrink-0">
+                              <div className="size-9 rounded-full bg-accent/20 border border-accent/40 text-accent flex items-center justify-center font-sans font-semibold text-xs shrink-0">
                                 {client.fullName
                                   .split(/\s+/)
                                   .map((n) => n[0])

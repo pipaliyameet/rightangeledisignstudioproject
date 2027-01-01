@@ -171,7 +171,7 @@ export function MediaPickerModal({
       <DialogContent className="max-w-5xl h-[90vh] max-h-[780px] flex flex-col p-5 sm:p-6 bg-card border-border shadow-2xl overflow-hidden">
         {/* Header */}
         <DialogHeader className="shrink-0 pb-2 border-b border-border">
-          <DialogTitle className="font-display text-xl font-medium flex items-center gap-2">
+          <DialogTitle className="font-sans text-lg font-semibold flex items-center gap-2">
             <span>{title}</span>
             <Badge variant="outline" className="text-[10px] font-mono text-accent border-accent/40 bg-accent/10">
               Google Drive Vault
@@ -290,7 +290,7 @@ export function MediaPickerModal({
                     </Badge>
                     <span className="text-[10px] text-accent font-mono">Google Drive Asset</span>
                   </div>
-                  <h4 className="font-display text-base font-medium text-foreground leading-snug">
+                  <h4 className="font-sans text-sm font-semibold text-foreground leading-snug">
                     {selectedItem.title}
                   </h4>
                 </div>

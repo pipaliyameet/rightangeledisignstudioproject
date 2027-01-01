@@ -53,6 +53,7 @@ import {
   DEFAULT_GUARANTEES,
   DEFAULT_PROCESS_STEPS,
   DEFAULT_ARTICLES,
+  STUDIO_YEARS_EXPERIENCE,
   type HeroSlide,
   type OfferingItem,
   type DesignIdeasConfig,
@@ -400,7 +401,7 @@ function CustomerHomepageControllerPage() {
                       Section 01 · Primary Header
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Hero Multi-Slide Carousel ({heroSlides.length} Slides)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -435,7 +436,7 @@ function CustomerHomepageControllerPage() {
                         <p className="text-[10px] font-mono uppercase tracking-wider text-accent font-medium truncate">
                           {slide.eyebrow}
                         </p>
-                        <h4 className="text-sm font-display font-normal text-foreground leading-snug line-clamp-2">
+                        <h4 className="text-sm font-sans font-semibold text-foreground leading-snug line-clamp-2">
                           {slide.titleLine1} <span className="text-amber-500 italic">{slide.titleHighlight}</span>
                         </h4>
                         <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
@@ -489,7 +490,7 @@ function CustomerHomepageControllerPage() {
                       Section 02 · Service Pillars
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     One-Stop Shop Offerings Showcase ({offerings.length} Cards)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -518,7 +519,7 @@ function CustomerHomepageControllerPage() {
                       </div>
 
                       <div className="p-3.5 space-y-1">
-                        <h4 className="text-sm font-display font-medium text-foreground">{item.title}</h4>
+                        <h4 className="text-sm font-sans font-semibold text-foreground">{item.title}</h4>
                         <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{item.subtitle}</p>
                         <p className="text-[11px] font-mono text-accent truncate pt-1">{item.link}</p>
                       </div>
@@ -568,7 +569,7 @@ function CustomerHomepageControllerPage() {
                       Section 03 · Motion Studio
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Architectural Films & Videos ({films.length} Films)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -588,7 +589,7 @@ function CustomerHomepageControllerPage() {
                         <span>Film 0{idx + 1}</span>
                         <Film className="size-3.5" />
                       </div>
-                      <h4 className="text-sm font-display font-medium text-foreground mt-1">{film.title}</h4>
+                      <h4 className="text-sm font-sans font-semibold text-foreground mt-1">{film.title}</h4>
                       <p className="text-[11px] font-mono text-muted-foreground mt-0.5 flex items-center gap-1">
                         <MapPin className="size-3 text-accent" />
                         <span>{film.location || "Mumbai HQ"}</span>
@@ -631,7 +632,7 @@ function CustomerHomepageControllerPage() {
                       Section 04 · Inspiration Bento Grid
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Design Ideas Spaces (6 Curated Rooms)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -662,7 +663,7 @@ function CustomerHomepageControllerPage() {
                         </div>
 
                         <div className="p-3.5 space-y-1">
-                          <h4 className="text-sm font-display font-medium text-foreground">{card.title}</h4>
+                          <h4 className="text-sm font-sans font-semibold text-foreground">{card.title}</h4>
                           <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{card.caption}</p>
                         </div>
                       </div>
@@ -712,7 +713,7 @@ function CustomerHomepageControllerPage() {
                       Section 05 · Portfolio Showcase
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Delivered Homes Gallery ({deliveredHomes.length} Showcase Homes)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -736,7 +737,7 @@ function CustomerHomepageControllerPage() {
                           wrapperClassName="size-full"
                         />
                         <div className="absolute bottom-2 left-2 right-2 bg-black/75 backdrop-blur-xs text-white p-2 rounded text-xs space-y-0.5">
-                          <p className="font-display font-medium text-white truncate">{home.title}</p>
+                          <p className="font-sans font-semibold text-white truncate">{home.title}</p>
                           <p className="text-[10px] font-mono text-stone-300">
                             {home.location} · {home.area}
                           </p>
@@ -788,11 +789,11 @@ function CustomerHomepageControllerPage() {
                       Section 06 · Studio Assurances
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Studio Advantage & Commitments ({guarantees.length} Pillars)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    15+ years experience (since 2011), disciplined turnkey delivery, 154+ QA checks, and zero hidden costs.
+                    {STUDIO_YEARS_EXPERIENCE} years experience (since 2011), disciplined turnkey delivery, 154+ QA checks, and zero hidden costs.
                   </p>
                 </div>
               </div>
@@ -808,7 +809,7 @@ function CustomerHomepageControllerPage() {
                         <span className="text-[11px] font-mono font-semibold">Advantage 0{idx + 1}</span>
                         <ShieldCheck className="size-4" />
                       </div>
-                      <h4 className="text-sm font-display font-medium text-foreground mt-2">{item.title}</h4>
+                      <h4 className="text-sm font-sans font-semibold text-foreground mt-2">{item.title}</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed mt-1">{item.description}</p>
                     </div>
 
@@ -843,7 +844,7 @@ function CustomerHomepageControllerPage() {
                       Section 07 · Client Journey
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Turnkey Design Journey ({processSteps.length} Steps)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -860,7 +861,7 @@ function CustomerHomepageControllerPage() {
                   >
                     <div>
                       <div className="font-mono text-2xl font-light text-accent">{step.step}</div>
-                      <h4 className="text-sm font-display font-medium text-foreground mt-1">{step.title}</h4>
+                      <h4 className="text-sm font-sans font-semibold text-foreground mt-1">{step.title}</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed mt-1">{step.desc}</p>
                     </div>
 
@@ -895,7 +896,7 @@ function CustomerHomepageControllerPage() {
                       Section 08 · Editorial Journal
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Trending Interior Designs & Articles ({articles.length} Articles)
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -921,7 +922,7 @@ function CustomerHomepageControllerPage() {
                       </div>
 
                       <div className="p-3.5 space-y-1">
-                        <h4 className="text-xs font-display font-medium text-foreground line-clamp-2 leading-snug">
+                        <h4 className="text-xs font-sans font-semibold text-foreground line-clamp-2 leading-snug">
                           {art.title}
                         </h4>
                         <p className="text-[10px] font-mono text-muted-foreground pt-1">
@@ -974,7 +975,7 @@ function CustomerHomepageControllerPage() {
                       Section 09 · Final CTA Banner
                     </span>
                   </div>
-                  <h2 className="text-xl font-display font-light text-foreground mt-0.5">
+                  <h2 className="text-xl font-sans font-semibold text-foreground mt-0.5">
                     Consultation & Contact Banner
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -999,7 +1000,7 @@ function CustomerHomepageControllerPage() {
               <div className="bg-background rounded-lg p-5 border border-border grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Main Heading</p>
-                  <p className="text-sm font-display font-medium text-foreground mt-1">{consultation.heading}</p>
+                  <p className="text-sm font-sans font-semibold text-foreground mt-1">{consultation.heading}</p>
                 </div>
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Phone Contact</p>
@@ -1076,7 +1077,7 @@ function CustomerHomepageControllerPage() {
                       <DriveImage src={item.image} alt={item.title} className="size-full object-cover" />
                     </div>
                     <div className="p-3">
-                      <p className="font-display text-sm font-medium text-foreground">{item.title}</p>
+                      <p className="font-sans text-sm font-semibold text-foreground">{item.title}</p>
                       <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">{item.subtitle}</p>
                     </div>
                   </div>
@@ -1119,7 +1120,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingHeroIdx !== null} onOpenChange={(open) => !open && setEditingHeroIdx(null)}>
           <DialogContent className="max-w-lg bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">
+              <DialogTitle className="font-sans font-semibold text-lg">
                 Edit Hero Slide 0{editingHeroIdx !== null ? editingHeroIdx + 1 : 1}
               </DialogTitle>
               <DialogDescription className="text-xs">
@@ -1240,7 +1241,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingOfferingIdx !== null} onOpenChange={(open) => !open && setEditingOfferingIdx(null)}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Offering Card</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Offering Card</DialogTitle>
               <DialogDescription className="text-xs">
                 Update card title, subtitle, tag, and destination link.
               </DialogDescription>
@@ -1336,7 +1337,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingRoomKey !== null} onOpenChange={(open) => !open && setEditingRoomKey(null)}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Room Bento Card</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Room Bento Card</DialogTitle>
               <DialogDescription className="text-xs">
                 Update room title, uppercase badge, caption, and showcase image.
               </DialogDescription>
@@ -1427,7 +1428,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingDeliveredIdx !== null} onOpenChange={(open) => !open && setEditingDeliveredIdx(null)}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Delivered Home</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Delivered Home</DialogTitle>
               <DialogDescription className="text-xs">
                 Update project title, city location, square footage, and showcase photo.
               </DialogDescription>
@@ -1515,7 +1516,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingGuaranteeIdx !== null} onOpenChange={(open) => !open && setEditingGuaranteeIdx(null)}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Studio Pillar</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Studio Pillar</DialogTitle>
               <DialogDescription className="text-xs">
                 Update studio advantage title and description.
               </DialogDescription>
@@ -1570,7 +1571,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingProcessIdx !== null} onOpenChange={(open) => !open && setEditingProcessIdx(null)}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Journey Step</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Journey Step</DialogTitle>
               <DialogDescription className="text-xs">
                 Update step number, title, and descriptive walkthrough text.
               </DialogDescription>
@@ -1635,7 +1636,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={editingArticleIdx !== null} onOpenChange={(open) => !open && setEditingArticleIdx(null)}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Journal Article</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Journal Article</DialogTitle>
               <DialogDescription className="text-xs">
                 Update article headline, publish date, and read time.
               </DialogDescription>
@@ -1723,7 +1724,7 @@ function CustomerHomepageControllerPage() {
         <Dialog open={consultationModalOpen} onOpenChange={setConsultationModalOpen}>
           <DialogContent className="max-w-md bg-card border-border">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">Edit Consultation Banner</DialogTitle>
+              <DialogTitle className="font-sans font-semibold text-lg">Edit Consultation Banner</DialogTitle>
               <DialogDescription className="text-xs">
                 Update main call-to-action headline, studio phone, email, and button text.
               </DialogDescription>

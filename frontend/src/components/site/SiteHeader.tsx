@@ -174,19 +174,16 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <BrandLogo variant="horizontal" theme="auto" size="sm" />
           </Link>
 
-          {/* Primary Category Links next to Logo (EXACT City Blueprint font, Made Deep Dark & Thick) */}
-          <nav className="flex items-center gap-7 text-lg xl:text-xl font-display font-bold tracking-wide">
+          {/* Primary Category Links (Manrope 15px clean interface typography) */}
+          <nav className="flex items-center gap-7 text-[15px] font-sans font-medium tracking-[0.015em]">
             <Link
               to="/gallery"
               className={cn(
-                "relative py-1 transition-colors whitespace-nowrap",
+                "relative py-1.5 transition-colors whitespace-nowrap",
                 currentPath.startsWith("/gallery")
-                  ? "text-accent font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
-                  : "text-foreground hover:text-accent font-bold"
+                  ? "text-accent font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
+                  : "text-foreground hover:text-accent"
               )}
-              style={{
-                WebkitTextStroke: "0.45px currentColor",
-              }}
             >
               Gallery
             </Link>
@@ -194,14 +191,11 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link
               to="/services"
               className={cn(
-                "relative py-1 transition-colors whitespace-nowrap",
+                "relative py-1.5 transition-colors whitespace-nowrap",
                 currentPath.startsWith("/services")
-                  ? "text-accent font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
-                  : "text-foreground hover:text-accent font-bold"
+                  ? "text-accent font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
+                  : "text-foreground hover:text-accent"
               )}
-              style={{
-                WebkitTextStroke: "0.45px currentColor",
-              }}
             >
               Interiors
             </Link>
@@ -209,14 +203,11 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link
               to="/contact"
               className={cn(
-                "relative py-1 transition-colors whitespace-nowrap",
+                "relative py-1.5 transition-colors whitespace-nowrap",
                 currentPath.startsWith("/contact")
-                  ? "text-accent font-extrabold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
-                  : "text-foreground hover:text-accent font-bold"
+                  ? "text-accent font-semibold after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent"
+                  : "text-foreground hover:text-accent"
               )}
-              style={{
-                WebkitTextStroke: "0.45px currentColor",
-              }}
             >
               Find a Studio
             </Link>
@@ -584,13 +575,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   key={item.to}
                   to={item.to}
                   onClick={() => setOpen(false)}
-                  className="flex items-center justify-between border-b border-divider py-3 text-2xl font-display font-bold text-foreground hover:text-accent transition-colors"
-                  style={{
-                    WebkitTextStroke: "0.45px currentColor",
-                  }}
+                  className="flex items-center justify-between border-b border-divider py-3.5 text-lg font-sans font-semibold text-foreground hover:text-accent transition-colors"
                 >
                   <span>{item.label}</span>
-                  <span className="text-xs font-mono text-text-muted font-bold">0{idx + 1}</span>
+                  <span className="text-xs font-architect text-text-muted tracking-wider">0{idx + 1}</span>
                 </Link>
               ))}
             </nav>
@@ -661,7 +649,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
         <AlertDialogContent className="bg-card border-border">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-display text-lg">Confirm Sign Out</AlertDialogTitle>
+            <AlertDialogTitle className="font-sans font-semibold text-lg">Confirm Sign Out</AlertDialogTitle>
             <AlertDialogDescription className="text-muted-foreground text-xs">
               Are you sure you want to sign out? You will be redirected to the login page.
             </AlertDialogDescription>

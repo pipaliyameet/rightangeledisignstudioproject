@@ -14,10 +14,30 @@ const lovableConfig = defineConfig({
     },
     build: {
       sourcemap: false,
+      reportCompressedSize: false,
+    },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "@tanstack/react-router",
+        "@tanstack/react-query",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge",
+      ],
     },
     server: {
       fs: {
         strict: false,
+      },
+      warmup: {
+        clientFiles: [
+          "./src/routes/__root.tsx",
+          "./src/routes/index.tsx",
+          "./src/components/site/PublicShell.tsx",
+          "./src/styles.css",
+        ],
       },
       proxy: {
         "/api": {

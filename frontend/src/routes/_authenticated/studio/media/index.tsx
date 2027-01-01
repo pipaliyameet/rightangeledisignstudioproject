@@ -100,7 +100,7 @@ const POPULAR_PROJECTS = [
   { id: "studio-archive", title: "Studio Archive & Material Lab" },
 ];
 
-export function MediaLibraryPage() {
+function MediaLibraryPage() {
   const queryClient = useQueryClient();
 
   const {
@@ -978,7 +978,7 @@ export function MediaLibraryPage() {
           {paginatedMedia.length === 0 ? (
             <div className="rounded border border-dashed border-border p-12 text-center my-8 bg-card/40">
               <ImageIcon className="mx-auto size-10 text-muted-foreground/50 mb-3" />
-              <h3 className="font-display text-lg text-foreground">No photographs found</h3>
+              <h3 className="font-sans text-lg text-foreground">No photographs found</h3>
               <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
                 {category === "homepage"
                   ? "You have not selected any photos for the homepage yet. Switch to 'All Works' to choose photos for your homepage."
@@ -1074,7 +1074,7 @@ export function MediaLibraryPage() {
                     {/* Asset Details & Owner Controls */}
                     <div className="p-3.5 flex-1 flex flex-col justify-between space-y-3 text-xs bg-card">
                       <div>
-                        <p className="font-display font-medium text-xs text-foreground leading-snug line-clamp-1" title={asset.title}>
+                        <p className="font-sans font-medium text-xs text-foreground leading-snug line-clamp-1" title={asset.title}>
                           {asset.title}
                         </p>
                         <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
@@ -1195,7 +1195,7 @@ export function MediaLibraryPage() {
                   <UploadCloud className="size-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg text-foreground">
+                  <h3 className="font-sans text-base sm:text-lg text-foreground">
                     Upload Photos &amp; Videos to Drive Vault
                   </h3>
                   <p className="text-xs text-muted-foreground">
@@ -1617,7 +1617,7 @@ export function MediaLibraryPage() {
                 <AlertTriangle className="size-5" />
               </div>
               <div>
-                <h3 className="font-display text-base text-foreground">
+                <h3 className="font-sans text-base text-foreground">
                   Delete Photograph Permanently?
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -1690,7 +1690,7 @@ export function MediaLibraryPage() {
                 <AlertTriangle className="size-5" />
               </div>
               <div>
-                <h3 className="font-display text-base text-foreground">
+                <h3 className="font-sans text-base text-foreground">
                   Delete {selectedPhotoIds.length} Photograph{selectedPhotoIds.length === 1 ? "" : "s"} Permanently?
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
@@ -1822,7 +1822,7 @@ export function MediaLibraryPage() {
                       </Badge>
                     )}
                   </div>
-                  <h3 className="mt-2 font-display text-2xl font-normal text-foreground leading-tight">
+                  <h3 className="mt-2 font-sans text-2xl font-normal text-foreground leading-tight">
                     {selectedAsset.title}
                   </h3>
                   <p className="text-sm text-accent mt-0.5">{selectedAsset.project_title}</p>
@@ -1921,7 +1921,7 @@ export function MediaLibraryPage() {
                   <Tags className="size-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg text-foreground">
+                  <h3 className="font-sans text-base sm:text-lg text-foreground">
                     Manage Photo Categories
                   </h3>
                   <p className="text-xs text-muted-foreground">

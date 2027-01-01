@@ -42,6 +42,7 @@ import {
   DEFAULT_GUARANTEES,
   DEFAULT_PROCESS_STEPS,
   DEFAULT_ARTICLES,
+  STUDIO_YEARS_EXPERIENCE,
   type HeroSlide,
   type OfferingItem,
   type DesignIdeasConfig,
@@ -88,17 +89,17 @@ export const Route = createFileRoute("/")({
       title: "Right Angle Design Studio",
       ogTitle: "Right Angle Design Studio | Interior Design & Architecture",
       description:
-        "15+ years of interior design & architectural excellence (Since 2011). Turnkey residences, penthouses, and executive spaces across Gujarat & India.",
+        `${STUDIO_YEARS_EXPERIENCE} years of interior design & architectural excellence (Since 2011). Turnkey residences, penthouses, and executive spaces across Gujarat & India.`,
       path: "/",
     }),
 });
 
-export function HomePage() {
+function HomePage() {
   const { data: rawData } = useQuery(homeQuery);
   const data = rawData || {
-    heroTitle: "Over 15 years of",
+    heroTitle: `Over ${STUDIO_YEARS_EXPERIENCE.replace("+", "")} years of`,
     heroSubtitle:
-      "Spaces shaped by light, authentic stone and quiet millwork. Bespoke residential, commercial and turnkey interiors crafted with 15+ years of studio expertise (since 2011).",
+      `Spaces shaped by light, natural stone, and quiet joinery. Residential, commercial, and turnkey interiors backed by ${STUDIO_YEARS_EXPERIENCE} years of studio experience (since 2011).`,
     heroImage: "https://lh3.googleusercontent.com/d/13MLCbdqy_mWAY2Rg1EYFWOh9iO38Wvwu",
     ctaText: "BOOK FREE CONSULTATION",
     ctaLink: "/contact",
@@ -177,12 +178,15 @@ export function HomePage() {
         ? (data as any).settings.heroSlides
         : DEFAULT_HERO_SLIDES;
 
-    if (data?.heroImage) {
-      return raw.map((s: HeroSlide, i: number) =>
-        i === 0 && !s.image ? { ...s, image: data.heroImage } : s
-      );
-    }
-    return raw;
+    const normalized = raw.map((s: HeroSlide, i: number) => {
+      const nextTitleLine1 =
+        typeof s.titleLine1 === "string"
+          ? s.titleLine1.replace(/Over\s+(12|15)\s+years\s+of/gi, `Over ${STUDIO_YEARS_EXPERIENCE.replace("+", "")} years of`)
+          : s.titleLine1;
+      const nextImage = i === 0 && !s.image && data?.heroImage ? data.heroImage : s.image;
+      return { ...s, titleLine1: nextTitleLine1, image: nextImage };
+    });
+    return normalized;
   }, [data]);
 
   // Hero Carousel State & Auto-scroll (3000ms duration)
@@ -237,11 +241,22 @@ export function HomePage() {
         : DEFAULT_GUARANTEES;
 
     const icons = [ShieldCheck, Clock, ClipboardCheck, BadgePercent];
-    return rawList.map((item: any, idx: number) => ({
-      icon: icons[idx % icons.length],
-      title: item.title,
-      description: item.description,
-    }));
+    const yearsNum = STUDIO_YEARS_EXPERIENCE;
+    return rawList.map((item: any, idx: number) => {
+      const title =
+        typeof item.title === "string"
+          ? item.title.replace(/(12|15)\+\s*Years/gi, `${yearsNum} Years`)
+          : item.title;
+      const description =
+        typeof item.description === "string" && /Over a decade/i.test(item.description)
+          ? "Designing residential, penthouse, and commercial interiors since 2011 with Principal-led oversight."
+          : item.description;
+      return {
+        icon: icons[idx % icons.length],
+        title,
+        description,
+      };
+    });
   }, [data]);
 
   // 5. Step-by-Step Turnkey Process
@@ -283,10 +298,9 @@ export function HomePage() {
       <section
         className="group/hero relative isolate w-full aspect-[4/5] min-h-[380px] max-h-[560px] sm:aspect-[16/10] sm:min-h-[460px] lg:h-[calc(100vh-140px)] lg:min-h-[540px] lg:max-h-[740px] overflow-hidden flex flex-col justify-end pt-16 pb-5 sm:pb-8 select-none bg-stone-950"
       >
-        {/* Background Images with Smooth Crossfade — only render once live CMS data is ready so no stale fallback photo flashes */}
-        {rawData &&
-          heroSlides.map((slide, idx) => {
-            if (idx !== 0 && idx !== currentSlide && idx !== (currentSlide + 1) % heroSlides.length) {
+        {/* Background Images with Smooth Crossfade — render active + preloaded next slide immediately for fast LCP */}
+        {heroSlides.map((slide, idx) => {
+            if (idx !== currentSlide && idx !== (currentSlide + 1) % heroSlides.length) {
               return null;
             }
             return (
@@ -336,10 +350,10 @@ export function HomePage() {
           {/* Main Headline with Highlight */}
           <h1
             key={`title-${currentSlide}`}
-            className="animate-in fade-in slide-in-from-bottom-3 duration-600 font-display text-2xl sm:text-4xl lg:text-6xl text-[#FBFAF7] tracking-tight font-light leading-[1.15] max-w-4xl drop-shadow-md"
+            className="animate-in fade-in slide-in-from-bottom-3 duration-600 hero-headline text-[#FBFAF7] font-medium max-w-4xl drop-shadow-md"
           >
             {activeSlide.titleLine1}{" "}
-            <span className="italic font-normal text-[#E5C9A8] font-serif block sm:inline">
+            <span className="italic font-normal text-[#E5C9A8] font-editorial block sm:inline">
               {activeSlide.titleHighlight}
             </span>
           </h1>
@@ -347,7 +361,7 @@ export function HomePage() {
           {/* Positioning Statement */}
           <p
             key={`sub-${currentSlide}`}
-            className="animate-in fade-in slide-in-from-bottom-4 duration-700 mt-2 sm:mt-4 max-w-2xl text-xs sm:text-base leading-relaxed text-[#EAE5DC] font-light drop-shadow-sm line-clamp-2 sm:line-clamp-none"
+            className="animate-in fade-in slide-in-from-bottom-4 duration-700 mt-2.5 sm:mt-4 max-w-2xl font-sans text-sm sm:text-base leading-relaxed text-[#EAE5DC] font-normal drop-shadow-sm line-clamp-2 sm:line-clamp-none"
           >
             {activeSlide.subtitle}
           </p>
@@ -357,7 +371,7 @@ export function HomePage() {
             <Link
               to={activeSlide.ctaLink}
               hash="consultation"
-              className="inline-flex items-center justify-center bg-[#FBFAF7] text-[#252522] px-7 sm:px-9 py-2.5 sm:py-3 text-xs font-bold tracking-[0.16em] uppercase rounded-full shadow-lg hover:bg-[#EAE5DC] hover:text-[#171816] transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex items-center justify-center bg-[#FBFAF7] text-[#252521] px-7 sm:px-9 py-2.5 sm:py-3 font-sans text-[13px] font-semibold tracking-[0.12em] uppercase rounded-full shadow-lg hover:bg-[#EAE5DC] hover:text-[#292B28] transition-all duration-200 cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>{activeSlide.ctaText}</span>
             </Link>
@@ -393,20 +407,20 @@ export function HomePage() {
         id="one-stop-shop"
         onMouseEnter={() => setOfferingsPaused(true)}
         onMouseLeave={() => setOfferingsPaused(false)}
-        className="pt-6 sm:pt-8 pb-10 sm:pb-14 bg-surface border-b border-divider"
+        className="pt-6 sm:pt-7 pb-10 sm:pb-14 bg-surface border-b border-divider"
       >
         <div className="mx-auto max-w-[1720px] px-4 sm:px-8 lg:px-12 xl:px-16">
-          {/* Centered Eyebrow & Section Header (Livspace Reference: img2) */}
+          {/* Centered Eyebrow & Section Header */}
           <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-10">
-            <p className="text-[10px] sm:text-[11px] font-mono tracking-[0.25em] uppercase text-accent font-semibold mb-2">
+            <p className="eyebrow mb-7 sm:mb-9">
               YOUR HOME, ENDLESS POSSIBILITIES
             </p>
-            <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-light text-foreground tracking-tight leading-tight">
-              Design your home or upgrade{" "}
-              <span className="italic font-normal text-accent font-serif">one space</span> at a time
+            <h2 className="section-h2 font-medium text-foreground">
+              Design your home or refine{" "}
+              <span className="italic font-normal text-accent font-editorial">one space</span> at a time
             </h2>
-            <p className="mt-2 text-xs sm:text-base text-muted-foreground font-light leading-relaxed">
-              Begin your home interior journey or choose bespoke modular solutions crafted for modern living. Whatever your space needs, at one place.
+            <p className="mt-2.5 font-sans text-sm sm:text-base text-text-secondary leading-relaxed">
+              Begin a full home interior or choose modular kitchens, wardrobes, and joinery built for everyday living.
             </p>
           </div>
 
@@ -447,7 +461,7 @@ export function HomePage() {
                         })
                       }
                     />
-                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-sm">
+                    <div className="absolute top-3 left-3 bg-black/65 backdrop-blur-md text-white text-[11px] font-architect tracking-[0.12em] uppercase px-2.5 py-1 rounded-sm">
                       {item.tag}
                     </div>
                   </div>
@@ -455,10 +469,10 @@ export function HomePage() {
                   {/* Text Container */}
                   <div className="p-5 flex flex-col justify-between flex-1 space-y-3">
                     <div>
-                      <h3 className="font-display text-lg sm:text-xl text-foreground font-light group-hover:text-accent transition-colors">
+                      <h3 className="card-heading text-foreground group-hover:text-accent transition-colors">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs text-muted-foreground font-light leading-relaxed">
+                      <p className="mt-1.5 font-sans text-sm text-text-secondary leading-relaxed">
                         {item.subtitle}
                       </p>
                     </div>
@@ -472,7 +486,7 @@ export function HomePage() {
                       >
                         <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                       </Link>
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted">
+                      <span className="text-[11px] font-architect uppercase tracking-wider text-text-muted">
                         Explore
                       </span>
                     </div>
@@ -500,21 +514,21 @@ export function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-9">
             <div>
-              <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-accent font-medium mb-1.5">
+              <p className="eyebrow mb-1.5">
                 DESIGN IDEAS
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light text-foreground tracking-tight leading-tight">
-                Inspiration for home interior{" "}
-                <span className="italic font-normal text-accent font-serif">designs</span>
+              <h2 className="section-h2 font-medium text-foreground">
+                Inspiration for home{" "}
+                <span className="italic font-normal text-accent font-editorial">interiors</span>
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground font-light max-w-xl">
-                Give your home a new look with these interior design ideas curated for you.
+              <p className="mt-2 font-sans text-sm sm:text-base text-text-secondary max-w-xl">
+                Explore completed rooms, material palettes, and lighting details across our residential work.
               </p>
             </div>
 
             <Link
               to="/gallery"
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-foreground hover:text-accent border-b border-foreground/30 pb-0.5 transition-colors self-start sm:self-auto shrink-0"
+              className="group inline-flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-foreground hover:text-accent border-b border-foreground/30 pb-0.5 transition-colors self-start sm:self-auto shrink-0"
             >
               <span>View All</span>
               <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" />
@@ -551,17 +565,6 @@ export function HomePage() {
                 className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                 wrapperClassName="size-full"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between">
-                <div>
-                  <span className="inline-block bg-black/75 backdrop-blur-md text-white text-[10px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm mb-1">
-                    {designIdeas.livingRoom.badge}
-                  </span>
-                  <p className="text-white text-xs font-light leading-snug line-clamp-1 drop-shadow-sm">
-                    {designIdeas.livingRoom.caption}
-                  </p>
-                </div>
-              </div>
             </div>
 
             {/* 2x2 Grid for Other Rooms */}
@@ -600,10 +603,6 @@ export function HomePage() {
                     className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                     wrapperClassName="size-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                  <span className="absolute bottom-2 left-2 bg-black/80 backdrop-blur-md text-white text-[9px] font-mono tracking-wider uppercase px-2 py-0.5 rounded-sm">
-                    {item.data.badge}
-                  </span>
                 </div>
               ))}
             </div>
@@ -641,10 +640,6 @@ export function HomePage() {
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   wrapperClassName="size-full"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm">
-                  {designIdeas.livingRoom.badge}
-                </span>
               </div>
 
               {/* Card 2: Master Bedroom */}
@@ -675,10 +670,6 @@ export function HomePage() {
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   wrapperClassName="size-full"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm">
-                  {designIdeas.masterBedroom.badge}
-                </span>
               </div>
 
               {/* Card 3: False Ceiling & Lighting */}
@@ -709,10 +700,6 @@ export function HomePage() {
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   wrapperClassName="size-full"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm">
-                  {designIdeas.lighting.badge}
-                </span>
               </div>
             </div>
 
@@ -745,17 +732,6 @@ export function HomePage() {
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   wrapperClassName="size-full"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
-                  <div>
-                    <span className="inline-block bg-black/75 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm mb-1.5">
-                      {designIdeas.signatureLounge.badge}
-                    </span>
-                    <p className="text-white text-xs sm:text-sm font-light leading-snug drop-shadow-sm max-w-xs hidden sm:block">
-                      {designIdeas.signatureLounge.caption}
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -789,10 +765,6 @@ export function HomePage() {
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   wrapperClassName="size-full"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm">
-                  {designIdeas.kitchen.badge}
-                </span>
               </div>
 
               {/* Card 6: Wardrobe & Dressing */}
@@ -823,10 +795,6 @@ export function HomePage() {
                   className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
                   wrapperClassName="size-full"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <span className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-mono tracking-[0.16em] uppercase px-2.5 py-1 rounded-sm">
-                  {designIdeas.wardrobe.badge}
-                </span>
               </div>
             </div>
           </div>
@@ -846,15 +814,15 @@ export function HomePage() {
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-9">
             <div>
-              <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-accent font-medium mb-1.5">
-                DELIVERED HOMES GALLERY
+              <p className="eyebrow mb-1.5">
+                DELIVERED HOMES
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light text-foreground tracking-tight leading-tight">
-                Get a glimpse of{" "}
-                <span className="italic font-normal text-accent font-serif">Right Angle homes</span>
+              <h2 className="section-h2 font-medium text-foreground">
+                Completed{" "}
+                <span className="italic font-normal text-accent font-editorial">Right Angle homes</span>
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground font-light max-w-xl">
-                Latest dream home interiors delivered the hassle-free way.
+              <p className="mt-2 font-sans text-sm sm:text-base text-text-secondary max-w-xl">
+                Recent residential interiors handed over on schedule, ready to live in.
               </p>
             </div>
 
@@ -862,7 +830,7 @@ export function HomePage() {
               <Link
                 to="/contact"
                 hash="consultation"
-                className="inline-flex items-center justify-center bg-primary text-primary-foreground px-6 py-2.5 text-xs font-semibold tracking-[0.18em] uppercase rounded-full shadow-sm hover:bg-accent hover:text-accent-foreground transition-all cursor-pointer"
+                className="inline-flex items-center justify-center bg-primary text-primary-foreground px-6 py-2.5 font-sans text-xs font-semibold tracking-[0.12em] uppercase rounded-full shadow-sm hover:bg-accent hover:text-accent-foreground transition-all cursor-pointer"
               >
                 Get Free Quote
               </Link>
@@ -909,10 +877,10 @@ export function HomePage() {
                   {/* Bottom Text & Circular Arrow Link */}
                   <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
                     <div>
-                      <h3 className="font-display text-base sm:text-lg text-[#FBFAF7] font-light group-hover:text-[#E5C9A8] transition-colors leading-snug">
+                      <h3 className="font-sans text-base sm:text-lg text-[#FBFAF7] font-semibold group-hover:text-[#E5C9A8] transition-colors leading-snug">
                         {home.title}
                       </h3>
-                      <p className="text-xs text-[#EAE5DC] font-light mt-1 flex items-center gap-1.5 font-mono">
+                      <p className="text-xs text-[#EAE5DC] font-sans mt-1 flex items-center gap-1.5">
                         <MapPin className="size-3 text-[#E5C9A8] shrink-0" />
                         <span>{home.location}</span>
                         <span className="opacity-50">·</span>
@@ -938,15 +906,15 @@ export function HomePage() {
         <div className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16">
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-accent font-medium mb-1.5">
+            <p className="eyebrow mb-1.5">
               THE STUDIO ADVANTAGE
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light text-foreground tracking-tight leading-tight">
+            <h2 className="section-h2 font-medium text-foreground">
               Why homeowners choose{" "}
-              <span className="italic font-normal text-accent font-serif">Right Angle Studio</span>
+              <span className="italic font-normal text-accent font-editorial">Right Angle Studio</span>
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
-              We have eliminated the contractor headaches, unexpected escalations, and design compromises to deliver single-source turnkey accountability.
+            <p className="mt-2.5 font-sans text-sm sm:text-base text-text-secondary leading-relaxed">
+              Clear drawings, locked pricing, and single-point site supervision—without contractor guesswork.
             </p>
           </div>
 
@@ -963,14 +931,14 @@ export function HomePage() {
                     <div className="size-11 rounded-xl bg-accent/12 border border-accent/25 flex items-center justify-center text-accent mb-4 group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
                       <Icon className="size-5" />
                     </div>
-                    <h3 className="font-display text-lg sm:text-xl text-foreground font-light mb-2">
+                    <h3 className="card-heading text-foreground mb-2">
                       {item.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-light">
+                    <p className="font-sans text-sm text-text-secondary leading-relaxed">
                       {item.description}
                     </p>
                   </div>
-                  <div className="mt-4 pt-3 border-t border-border/50 text-[11px] font-mono uppercase tracking-wider text-accent font-medium">
+                  <div className="mt-4 pt-3 border-t border-border/50 text-[11px] font-architect uppercase tracking-wider text-accent font-medium">
                     Studio Standard
                   </div>
                 </div>
@@ -986,15 +954,15 @@ export function HomePage() {
       <section className="py-10 sm:py-14 bg-surface border-b border-divider">
         <div className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16">
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
-            <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-accent font-medium mb-1.5">
-              THE JOURNEY
+            <p className="eyebrow mb-1.5">
+              THE PROCESS
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light text-foreground tracking-tight leading-tight">
-              Your dream home in{" "}
-              <span className="italic font-normal text-accent font-serif">4 simple steps</span>
+            <h2 className="section-h2 font-medium text-foreground">
+              Your home in{" "}
+              <span className="italic font-normal text-accent font-editorial">4 clear steps</span>
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-muted-foreground font-light leading-relaxed">
-              From your initial design brief to the moment you unlock your finished home.
+            <p className="mt-2.5 font-sans text-sm sm:text-base text-text-secondary leading-relaxed">
+              From the first floor-plan discussion to handing over the keys.
             </p>
           </div>
 
@@ -1006,18 +974,18 @@ export function HomePage() {
                 className="bg-surface-elevated border border-border rounded-2xl p-5 sm:p-6 flex flex-col justify-between hover:shadow-lg hover:border-accent/40 transition-all duration-300 relative group"
               >
                 <div>
-                  <div className="font-mono text-3xl sm:text-4xl font-light text-accent/80 mb-3 group-hover:text-accent transition-colors">
+                  <div className="font-architect text-3xl sm:text-4xl font-normal text-accent/85 mb-3 group-hover:text-accent transition-colors">
                     {step.step}
                   </div>
-                  <h3 className="font-display text-lg sm:text-xl text-foreground font-light mb-2">
+                  <h3 className="card-heading text-foreground mb-2">
                     {step.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-light">
+                  <p className="font-sans text-sm text-text-secondary leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-divider flex items-center justify-between text-[11px] font-mono text-text-muted">
+                <div className="mt-4 pt-3 border-t border-divider flex items-center justify-between text-[11px] font-architect text-text-muted">
                   <span>Phase {idx + 1}</span>
                   <CheckCircle2 className="size-4 text-success" />
                 </div>
@@ -1035,18 +1003,18 @@ export function HomePage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7 sm:mb-9">
             <div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light text-foreground tracking-tight leading-tight">
-                Stay updated with trending home interior{" "}
-                <span className="italic font-normal text-accent font-serif">designs!</span>
+              <h2 className="section-h2 font-medium text-foreground">
+                Interior design guides &{" "}
+                <span className="italic font-normal text-accent font-editorial">perspectives</span>
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground font-light max-w-xl">
-                Expert insights, material provenance, and design guides from our studio architects.
+              <p className="mt-2 font-sans text-sm sm:text-base text-text-secondary max-w-xl">
+                Practical notes on materials, lighting, and spatial planning from our architects.
               </p>
             </div>
 
             <Link
               to="/services"
-              className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-foreground hover:text-accent border-b border-foreground/30 pb-0.5 transition-colors self-start sm:self-auto shrink-0"
+              className="group inline-flex items-center gap-1.5 font-sans text-xs font-semibold uppercase tracking-[0.12em] text-foreground hover:text-accent border-b border-foreground/30 pb-0.5 transition-colors self-start sm:self-auto shrink-0"
             >
               <span>See more</span>
               <ChevronRight className="size-3.5 transition-transform group-hover:translate-x-1" />
@@ -1088,11 +1056,11 @@ export function HomePage() {
                 </div>
 
                 <div className="p-4 flex flex-col justify-between flex-1 space-y-2">
-                  <h3 className="font-display text-sm sm:text-base font-normal text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug">
+                  <h3 className="font-sans text-sm sm:text-base font-semibold text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug">
                     {art.title}
                   </h3>
 
-                  <div className="pt-2 border-t border-border/50 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                  <div className="pt-2 border-t border-border/50 flex items-center justify-between text-xs font-sans text-text-muted">
                     <span>{art.date}</span>
                     <span>{art.readTime}</span>
                   </div>

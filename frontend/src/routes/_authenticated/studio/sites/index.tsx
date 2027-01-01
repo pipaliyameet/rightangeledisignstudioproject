@@ -76,7 +76,7 @@ function SiteManagementPage() {
                       {shortDate(log.date)}
                     </span>
                   </div>
-                  <h3 className="font-display text-lg font-medium text-foreground mt-1">
+                  <h3 className="font-sans text-lg font-medium text-foreground mt-1">
                     {log.title}
                   </h3>
                 </div>

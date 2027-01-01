@@ -16,8 +16,8 @@ interface VideoMediaRef {
 }
 
 /**
- * Grid/card video preview that shows a Drive thumbnail when available and
- * seamlessly falls back to rendering the first video frame + a crisp Play badge.
+ * Grid/card video preview that renders a clean, branded architectural default cover
+ * for all video items without using unrelated room photos or blurry raw video frames.
  */
 export function DriveVideoThumbnail({
   media,
@@ -28,61 +28,49 @@ export function DriveVideoThumbnail({
   className?: string;
   showPlayBadge?: boolean;
 }) {
-  const driveId =
-    (media.driveFileId || extractGoogleDriveId(media.id) || extractGoogleDriveId(media.url) || "").trim();
-  const poster =
-    media.thumbnailUrl ||
-    media.thumbnail_url ||
-    (driveId ? `/api/media/drive-image/${driveId}?sz=w800` : "");
-  const streamUrl = resolveMediaVideoUrl(media);
-
-  const [thumbFailed, setThumbFailed] = useState(!poster);
-
-  useEffect(() => {
-    setThumbFailed(!poster);
-  }, [poster, media.id]);
-
   return (
     <div
       data-protected-media="true"
       onContextMenu={(e) => e.preventDefault()}
       onDragStart={(e) => e.preventDefault()}
-      className={cn("relative w-full h-full bg-black overflow-hidden select-none", className)}
-    >
-      {!thumbFailed && poster ? (
-        <img
-          src={poster}
-          alt={media.title || "Studio Video"}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          onContextMenu={(e) => e.preventDefault()}
-          onError={() => setThumbFailed(true)}
-          className="size-full object-cover transition-transform duration-500 group-hover:scale-105 select-none"
-        />
-      ) : streamUrl ? (
-        <video
-          src={`${streamUrl}#t=0.2`}
-          muted
-          playsInline
-          preload="metadata"
-          controlsList="nodownload noremoteplayback noplaybackrate"
-          disablePictureInPicture
-          disableRemotePlayback
-          onContextMenu={(e) => e.preventDefault()}
-          className="size-full object-cover select-none"
-        />
-      ) : (
-        <div className="size-full flex items-center justify-center bg-stone-900 text-stone-400">
-          <Film className="size-8 opacity-60" />
-        </div>
+      className={cn(
+        "relative w-full h-full overflow-hidden select-none bg-gradient-to-br from-[#292B28] via-[#222320] to-[#171816]",
+        className,
       )}
+    >
+      {/* Subtle architectural drafting grid */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.12]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(180,119,77,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(180,119,77,0.45) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+        }}
+      />
 
+      {/* Warm radial glow behind center play button */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(180,119,77,0.22),transparent_65%)]"
+      />
+
+      {/* Architectural corner framing marks */}
+      <div aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 size-4 border-t border-l border-[#B4774D]/55" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-3.5 right-3.5 size-4 border-b border-r border-[#B4774D]/55" />
+
+      {/* Center Play Badge + Studio Architectural Label */}
       {showPlayBadge && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="flex size-11 sm:size-12 items-center justify-center rounded-full bg-black/70 border border-white/30 text-white backdrop-blur-md shadow-xl transition-transform duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:text-accent-foreground">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
+          <span className="flex size-13 sm:size-14 items-center justify-center rounded-full bg-[#FBFAF7]/12 border border-[#E5C9A8]/45 text-[#FBFAF7] backdrop-blur-md shadow-xl transition-all duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:border-accent group-hover:text-accent-foreground">
             <Play className="size-5 fill-current ml-0.5" />
           </span>
+
+          <div className="space-y-0.5">
+            <span className="block font-architect text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#E5C9A8]">
+              Right Angle · Walkthrough
+            </span>
+          </div>
         </div>
       )}
     </div>

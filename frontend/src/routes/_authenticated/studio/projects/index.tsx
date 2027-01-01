@@ -211,7 +211,7 @@ function ProjectsRegister() {
                 </div>
 
                 <div className="absolute bottom-3 left-3 right-3 text-white">
-                  <h3 className="font-display text-lg font-medium tracking-tight group-hover:text-accent transition-colors leading-snug">
+                  <h3 className="font-sans text-lg font-medium tracking-tight group-hover:text-accent transition-colors leading-snug">
                     {p.title}
                   </h3>
                   <p className="text-xs text-white/80 mt-0.5">
@@ -311,7 +311,7 @@ function ProjectsRegister() {
                   <Link
                     to="/studio/projects/$id"
                     params={{ id: p.id }}
-                    className="font-display text-base font-medium text-foreground hover:text-accent group-hover:text-accent transition-colors"
+                    className="font-sans text-base font-medium text-foreground hover:text-accent group-hover:text-accent transition-colors"
                   >
                     {p.title}
                   </Link>
@@ -376,7 +376,7 @@ function ProjectsRegister() {
                     <Link
                       to="/studio/projects/$id"
                       params={{ id: p.id }}
-                      className="hover:text-accent font-display text-sm"
+                      className="hover:text-accent font-sans text-sm"
                     >
                       {p.title}
                     </Link>

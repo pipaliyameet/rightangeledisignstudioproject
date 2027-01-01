@@ -313,7 +313,7 @@ export function AppShell({
       <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
         <AlertDialogContent className="max-w-md bg-card border-border shadow-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-serif tracking-tight text-foreground flex items-center gap-2">
+            <AlertDialogTitle className="text-lg font-sans font-semibold tracking-tight text-foreground flex items-center gap-2">
               <LogOut className="h-5 w-5 text-destructive" />
               Confirm Sign Out
             </AlertDialogTitle>
@@ -362,7 +362,7 @@ export function PageTitle({
     <div className="mb-5 sm:mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 border-b border-border/60 pb-4 sm:pb-5">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="mt-1 text-xl sm:text-3xl font-normal font-display tracking-tight text-foreground break-words">
+        <h1 className="mt-1 text-xl sm:text-2xl font-sans font-semibold tracking-tight text-foreground break-words">
           {title}
         </h1>
       </div>
@@ -387,7 +387,7 @@ export function StatCard({
       <p className="eyebrow">{label}</p>
       <p
         className={cn(
-          "mt-2.5 font-display text-2xl sm:text-3xl leading-none text-foreground",
+          "mt-2.5 font-sans font-bold tabular-nums text-2xl sm:text-3xl leading-none text-foreground",
           tone === "warn" && "text-destructive",
           tone === "accent" && "text-accent",
           tone === "success" && "text-emerald-600",

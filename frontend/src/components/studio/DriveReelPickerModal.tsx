@@ -242,7 +242,7 @@ export function DriveReelPickerModal({
                 <Film className="size-4" />
               </div>
               <div>
-                <DialogTitle className="font-display font-light text-xl">
+                <DialogTitle className="font-sans font-semibold text-lg">
                   Select Reel from Google Drive
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground mt-0.5">
@@ -349,7 +349,7 @@ export function DriveReelPickerModal({
               <div className="size-12 rounded-full bg-accent/10 flex items-center justify-center text-accent mx-auto">
                 <Film className="size-6" />
               </div>
-              <p className="font-display text-base font-light text-foreground">
+              <p className="font-sans text-base font-medium text-foreground">
                 No matching Google Drive reels found
               </p>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto">
@@ -431,7 +431,7 @@ export function DriveReelPickerModal({
                       </div>
 
                       {/* Video Details */}
-                      <h4 className="font-display font-medium text-xs sm:text-sm text-foreground line-clamp-2 leading-snug">
+                      <h4 className="font-sans font-semibold text-xs sm:text-sm text-foreground line-clamp-2 leading-snug">
                         {reel.title}
                       </h4>
 

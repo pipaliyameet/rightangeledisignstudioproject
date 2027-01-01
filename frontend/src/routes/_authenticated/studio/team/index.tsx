@@ -63,14 +63,14 @@ function StudioTeamPage() {
             >
               <div className="flex items-start justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/15 text-accent font-display font-medium text-sm border border-accent/30">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent/15 text-accent font-sans font-medium text-sm border border-accent/30">
                     {member.name
                       .split(" ")
                       .map((n: string) => n[0])
                       .join("")}
                   </div>
                   <div>
-                    <h3 className="font-display text-base font-medium text-foreground">
+                    <h3 className="font-sans text-base font-medium text-foreground">
                       {member.name}
                     </h3>
                     <p className="text-xs text-accent font-medium mt-0.5">{member.role}</p>

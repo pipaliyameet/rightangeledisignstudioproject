@@ -4,6 +4,7 @@ import { Share2, Copy, Check, Mail, MessageSquare, ExternalLink, X } from "lucid
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { STUDIO_YEARS_EXPERIENCE } from "@/lib/homepage-content";
 
 interface ShareSiteButtonProps {
   title?: string;
@@ -16,7 +17,7 @@ interface ShareSiteButtonProps {
 
 export function ShareSiteButton({
   title = "Right Angle Design Studio | Interior Design & Architecture",
-  description = "15+ years of interior design & architectural excellence (Since 2011). Turnkey residences, penthouses, and executive spaces across Gujarat & India.",
+  description = `${STUDIO_YEARS_EXPERIENCE} years of interior design & architectural excellence (Since 2011). Turnkey residences, penthouses, and executive spaces across Gujarat & India.`,
   label = "Share",
   variant = "button",
   className,

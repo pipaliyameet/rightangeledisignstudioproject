@@ -292,7 +292,7 @@ function MaterialsVendorsPage() {
               >
                 <div className="flex items-start justify-between border-b border-border pb-3">
                   <div>
-                    <h3 className="font-display text-lg font-medium text-foreground">
+                    <h3 className="font-sans text-lg font-medium text-foreground">
                       {vendor.name}
                     </h3>
                     <p className="text-xs text-accent font-medium mt-0.5">

@@ -404,7 +404,7 @@ export function AppSidebar({
         <AlertDialog open={showLogoutConfirm} onOpenChange={setShowLogoutConfirm}>
           <AlertDialogContent className="max-w-md bg-card border-border shadow-2xl">
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-lg font-serif tracking-tight text-foreground flex items-center gap-2">
+              <AlertDialogTitle className="text-lg font-sans font-semibold tracking-tight text-foreground flex items-center gap-2">
                 <LogOut className="h-5 w-5 text-destructive" />
                 Confirm Sign Out
               </AlertDialogTitle>

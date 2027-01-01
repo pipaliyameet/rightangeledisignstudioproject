@@ -20,13 +20,13 @@ export function SiteFooter() {
               <BrandLogo variant="horizontal" theme="auto" size="md" />
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-text-secondary">
-              A private interior architecture and design studio detailing residences, sky penthouses, and
-              bespoke commercial venues around daylight, natural stone and quiet craft.
+              An interior architecture and design practice shaping residences, penthouses, and
+              commercial spaces around natural light, stone, and quiet craft.
             </p>
             <p className="text-xs text-text-secondary tracking-wide font-medium">
               Jetpur · Rajkot · Ahmedabad
             </p>
-            <p className="text-sm sm:text-base font-display font-semibold text-accent tracking-wide">
+            <p className="text-sm font-sans font-semibold text-accent tracking-tight">
               {STUDIO_YEARS_EXPERIENCE} Years Experience · Since 2011
             </p>
 
@@ -72,10 +72,10 @@ export function SiteFooter() {
           {/* Clean Primary Navigation */}
           <div className="lg:col-span-2">
             <p className="eyebrow text-foreground">Navigation</p>
-            <ul className="mt-3.5 space-y-2.5 text-xs uppercase tracking-[0.14em] font-medium">
+            <ul className="mt-3.5 space-y-2.5 text-sm font-sans font-medium">
               <li>
                 <Link to="/" className="text-text-secondary hover:text-accent transition-colors">
-                  Home Page
+                  Home
                 </Link>
               </li>
               <li>
@@ -104,7 +104,7 @@ export function SiteFooter() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground">Jetpur Studio (HQ)</p>
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent font-semibold">HQ</span>
+                    <span className="text-[10px] font-architect uppercase px-1.5 py-0.5 rounded bg-accent/15 text-accent font-medium">HQ</span>
                   </div>
                   <p>
                     <a
@@ -124,7 +124,7 @@ export function SiteFooter() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground">Rajkot Studio</p>
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-surface-secondary text-foreground font-semibold">Studio</span>
+                    <span className="text-[10px] font-architect uppercase px-1.5 py-0.5 rounded bg-surface-secondary text-foreground font-medium">Studio</span>
                   </div>
                   <p>
                     <a
@@ -144,7 +144,7 @@ export function SiteFooter() {
                 <div className="sm:col-span-2 space-y-1">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground">Ahmedabad Studio</p>
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-warning/15 text-warning font-semibold">Coming Soon</span>
+                    <span className="text-[10px] font-architect uppercase px-1.5 py-0.5 rounded bg-warning/15 text-warning font-medium">Coming Soon</span>
                   </div>
                   <p>Upcoming Studio Office (Opening Soon · On-Site Consultations Available)</p>
                   <a href={telHref} className="pt-0.5 inline-block text-accent font-mono font-semibold hover:underline">

@@ -113,7 +113,7 @@ function QuotationsPage() {
                       {quot.status}
                     </Badge>
                   </div>
-                  <h3 className="font-display text-lg font-medium text-foreground mt-1">
+                  <h3 className="font-sans text-lg font-medium text-foreground mt-1">
                     {quot.project_title}
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -203,7 +203,7 @@ function QuotationsPage() {
             {/* Letterhead Header */}
             <div className="flex justify-between items-start border-b border-border pb-6">
               <div>
-                <h2 className="font-display text-2xl font-normal text-foreground">
+                <h2 className="font-sans text-2xl font-normal text-foreground">
                   Right-Angle-Design-Studio
                 </h2>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-0.5">

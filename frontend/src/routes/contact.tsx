@@ -32,7 +32,7 @@ export const Route = createFileRoute("/contact")({
       title: "Find a Studio & Book a Consultation | Right Angle Design Studio",
       ogTitle: "Find a Studio — Right Angle Design Studio",
       description:
-        "Visit our studios in Jetpur (HQ) and Rajkot, or schedule an on-site consultation in Ahmedabad. 15+ years of turnkey interior architecture since 2011.",
+        `Visit our studios in Jetpur (HQ) and Rajkot, or schedule an on-site consultation in Ahmedabad. ${STUDIO_YEARS_EXPERIENCE} years of turnkey interior architecture since 2011.`,
       path: "/contact",
     }),
 });
@@ -64,7 +64,7 @@ const FAQS = [
   },
 ];
 
-export function ContactPage() {
+function ContactPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const { phone, telHref, whatsappNumber, whatsappFormatted } = useSiteContact();
 
@@ -87,25 +87,25 @@ export function ContactPage() {
         <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <p className="text-[11px] font-mono tracking-[0.22em] uppercase text-accent font-semibold mb-1.5">
+              <p className="eyebrow mb-1.5">
                 FIND A STUDIO · GUJARAT & PAN-INDIA
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-normal text-foreground tracking-tight leading-tight">
-                Visit Our Studios or Book Consultation
+              <h1 className="section-h1 font-medium text-foreground">
+                Visit Our Studios or Book a Consultation
               </h1>
             </div>
 
             <div className="flex flex-col md:items-end gap-2 shrink-0 self-start md:self-auto">
               <div className="flex flex-wrap items-baseline gap-2.5 md:justify-end">
-                <span className="font-display text-3xl sm:text-4xl font-bold text-accent leading-none">
+                <span className="font-sans text-2xl sm:text-3xl font-bold text-accent leading-none">
                   {STUDIO_YEARS_EXPERIENCE} Years
                 </span>
-                <span className="text-xs font-mono uppercase tracking-[0.16em] text-muted-foreground">
+                <span className="text-xs font-architect uppercase tracking-[0.14em] text-text-muted">
                   Experience · Since 2011
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 md:justify-end">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-text-secondary">
+                <div className="inline-flex items-center gap-2 text-xs font-sans text-text-secondary">
                   <ShieldCheck className="size-4 text-accent stroke-[2.2] shrink-0" />
                   <span>Founder & Principal: <strong className="text-foreground">Ravi Pipaliya</strong></span>
                 </div>
@@ -138,8 +138,8 @@ export function ContactPage() {
             <div className="rounded-xl border-2 border-accent/35 bg-surface-elevated p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">Jetpur Studio</h3>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-accent text-accent-foreground font-bold tracking-wider">
+                  <h3 className="card-heading text-foreground">Jetpur Studio</h3>
+                  <span className="text-[11px] font-architect uppercase px-2.5 py-0.5 rounded-full bg-accent text-accent-foreground font-medium tracking-wider">
                     HQ Studio
                   </span>
                 </div>
@@ -174,8 +174,8 @@ export function ContactPage() {
             <div className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">Rajkot Studio</h3>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-surface-secondary text-foreground font-bold tracking-wider">
+                  <h3 className="card-heading text-foreground">Rajkot Studio</h3>
+                  <span className="text-[11px] font-architect uppercase px-2.5 py-0.5 rounded-full bg-surface-secondary text-foreground font-medium tracking-wider">
                     Design Studio
                   </span>
                 </div>
@@ -210,8 +210,8 @@ export function ContactPage() {
             <div className="rounded-xl border border-border bg-surface-elevated p-5 sm:p-6 flex flex-col justify-between shadow-xs hover:border-accent hover:shadow-md transition-all">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">Ahmedabad Studio</h3>
-                  <span className="text-[10px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-warning/15 text-warning font-bold tracking-wider">
+                  <h3 className="card-heading text-foreground">Ahmedabad Studio</h3>
+                  <span className="text-[11px] font-architect uppercase px-2.5 py-0.5 rounded-full bg-warning/15 text-warning font-medium tracking-wider">
                     Coming Soon
                   </span>
                 </div>
@@ -386,17 +386,17 @@ export function ContactPage() {
                   The Right Angle Commitment
                 </p>
                 <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                  <div className="p-2 rounded-lg bg-surface-secondary/70 border border-border/60">
-                    <p className="text-sm sm:text-base font-bold text-accent font-display">{STUDIO_YEARS_EXPERIENCE} Yrs</p>
-                    <p className="text-[9px] font-mono uppercase text-text-muted">Since 2011</p>
+                  <div className="p-2.5 rounded-lg bg-surface-secondary/70 border border-border/60">
+                    <p className="text-sm sm:text-base font-bold text-accent font-sans">{STUDIO_YEARS_EXPERIENCE} Yrs</p>
+                    <p className="text-[10px] font-architect uppercase text-text-muted">Since 2011</p>
                   </div>
-                  <div className="p-2 rounded-lg bg-surface-secondary/70 border border-border/60">
-                    <p className="text-sm sm:text-base font-bold text-accent font-display">Turnkey</p>
-                    <p className="text-[9px] font-mono uppercase text-text-muted">Execution</p>
+                  <div className="p-2.5 rounded-lg bg-surface-secondary/70 border border-border/60">
+                    <p className="text-sm sm:text-base font-bold text-accent font-sans">Turnkey</p>
+                    <p className="text-[10px] font-architect uppercase text-text-muted">Execution</p>
                   </div>
-                  <div className="p-2 rounded-lg bg-surface-secondary/70 border border-border/60">
-                    <p className="text-sm sm:text-base font-bold text-accent font-display">154+</p>
-                    <p className="text-[9px] font-mono uppercase text-text-muted">QC Checks</p>
+                  <div className="p-2.5 rounded-lg bg-surface-secondary/70 border border-border/60">
+                    <p className="text-sm sm:text-base font-bold text-accent font-sans">154+</p>
+                    <p className="text-[10px] font-architect uppercase text-text-muted">QC Checks</p>
                   </div>
                 </div>
               </div>
@@ -421,14 +421,14 @@ export function ContactPage() {
         <div className="mx-auto max-w-[1520px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
             <div>
-              <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-accent font-bold mb-1">
+              <p className="eyebrow mb-1">
                 COMMON QUERIES
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-normal text-foreground">
+              <h2 className="section-h2 font-medium text-foreground">
                 What to Expect When Working With Us
               </h2>
             </div>
-            <p className="text-xs font-mono text-muted-foreground">
+            <p className="text-xs font-sans text-text-muted">
               Clear timelines · Turnkey accountability · Fixed BOQ
             </p>
           </div>

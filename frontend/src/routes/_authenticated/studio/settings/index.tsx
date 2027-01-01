@@ -340,7 +340,7 @@ function StudioSettingsPage() {
                   : "SO"}
               </div>
               <div>
-                <h3 className="font-display text-base text-foreground font-medium">
+                <h3 className="font-sans text-base text-foreground font-medium">
                   {fullName || "Studio Owner"}
                 </h3>
                 <p className="text-xs text-muted-foreground">

@@ -79,6 +79,18 @@ app.use(
 
 app.use((morgan as any)(env.NODE_ENV === "production" ? "combined" : "dev"));
 app.use((cookieParser as any)());
+app.use((req, res, next) => {
+  const start = performance.now();
+  const originalEnd = res.end.bind(res);
+  res.end = ((...args: any[]) => {
+    if (!res.headersSent) {
+      const durationMs = (performance.now() - start).toFixed(1);
+      res.setHeader("Server-Timing", `api;dur=${durationMs}`);
+    }
+    return originalEnd(...args);
+  }) as any;
+  next();
+});
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));

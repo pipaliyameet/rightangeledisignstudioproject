@@ -236,7 +236,7 @@ function LeadsPipelinePage() {
                     >
                       <div>
                         <div className="flex items-start justify-between gap-1">
-                          <h4 className="font-display font-medium text-sm text-foreground group-hover:text-accent transition-colors">
+                          <h4 className="font-sans font-medium text-sm text-foreground group-hover:text-accent transition-colors">
                             {lead.name}
                           </h4>
                           <span className="text-[9px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
@@ -319,7 +319,7 @@ function LeadsPipelinePage() {
       <Dialog open={Boolean(convertModalLead)} onOpenChange={() => setConvertModalLead(null)}>
         <DialogContent className="max-w-md bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="font-display text-lg">
+            <DialogTitle className="font-sans text-lg">
               Convert Lead → Client + Active Project
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">

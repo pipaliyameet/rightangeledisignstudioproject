@@ -190,7 +190,7 @@ function SingleProjectWorkspace() {
               <p className="text-xs uppercase tracking-[0.2em] text-accent font-medium">
                 {project.space_type} · {project.style}
               </p>
-              <h1 className="mt-1 font-display text-3xl sm:text-4xl font-normal tracking-tight">
+              <h1 className="mt-1 font-sans text-3xl sm:text-4xl font-normal tracking-tight">
                 {project.title}
               </h1>
               <p className="text-sm text-white/80 mt-1 flex items-center gap-3">
@@ -441,7 +441,7 @@ function SingleProjectWorkspace() {
                         </span>
                         <span className="text-muted-foreground">{site.uploaded_by}</span>
                       </div>
-                      <h4 className="font-display font-medium text-sm text-foreground">
+                      <h4 className="font-sans font-medium text-sm text-foreground">
                         {site.title}
                       </h4>
                       <p className="text-muted-foreground leading-relaxed">{site.work_completed}</p>
@@ -480,7 +480,7 @@ function SingleProjectWorkspace() {
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <h3
-                            className={`font-display text-base font-medium ${isCurrent ? "text-accent" : "text-foreground"}`}
+                            className={`font-sans text-base font-medium ${isCurrent ? "text-accent" : "text-foreground"}`}
                           >
                             {s.label}
                           </h3>
@@ -530,7 +530,7 @@ function SingleProjectWorkspace() {
                 )}
                 <div>
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-base font-medium text-foreground">
+                    <h3 className="font-sans text-base font-medium text-foreground">
                       {room.name}
                     </h3>
                     <Badge variant="outline" className="text-[10px] uppercase">
@@ -683,7 +683,7 @@ function SingleProjectWorkspace() {
                       <span className="font-mono text-xs text-muted-foreground">
                         {shortDate(update.date)}
                       </span>
-                      <h3 className="font-display text-base font-medium text-foreground mt-0.5">
+                      <h3 className="font-sans text-base font-medium text-foreground mt-0.5">
                         {update.title}
                       </h3>
                     </div>
@@ -764,7 +764,7 @@ function SingleProjectWorkspace() {
                     <span className="font-mono text-[11px] text-muted-foreground">
                       {q.number} · {q.version}
                     </span>
-                    <h4 className="font-display font-medium text-base text-foreground mt-0.5">
+                    <h4 className="font-sans font-medium text-base text-foreground mt-0.5">
                       Client Estimate ({q.items.length} item lines)
                     </h4>
                     <p className="text-muted-foreground mt-0.5">{q.payment_terms}</p>

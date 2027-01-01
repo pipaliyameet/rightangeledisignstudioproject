@@ -23,8 +23,8 @@ interface CacheEntry<T> {
   timestamp: number;
 }
 const publicResponseCache = new Map<string, CacheEntry<any>>();
-// Short 15s burst cache keeps multi-instance Vercel responses consistent within 15s
-const CACHE_TTL_MS = 15 * 1000;
+// In-memory response cache with 60s TTL (invalidated immediately on CMS writes)
+const CACHE_TTL_MS = 60 * 1000;
 
 export function invalidatePublicCache(keyPrefix?: string) {
   if (!keyPrefix) {
@@ -79,7 +79,7 @@ const enquirySchema = z.object({
 
 export async function getHomeData(req: Request, res: Response, next: NextFunction) {
   try {
-    res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
 
     const cached = getCached<any>("home_data");
     if (cached) {
@@ -108,14 +108,65 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
       materials,
       settingsDocs,
     ] = await Promise.all([
-      caseStudiesCol.find({}).sort({ sortOrder: 1, publishedAt: -1 }).limit(12).toArray(),
-      journalCol.find({}).sort({ publishedAt: -1 }).limit(3).toArray(),
+      caseStudiesCol
+        .find({})
+        .project({
+          slug: 1,
+          title: 1,
+          subtitle: 1,
+          location: 1,
+          year: 1,
+          heroImage: 1,
+          hero_image: 1,
+          summary: 1,
+          spaceType: 1,
+          space_type: 1,
+          style: 1,
+          areaSqft: 1,
+          area_sqft: 1,
+          featured: 1,
+          publishedAt: 1,
+          tags: 1,
+          sortOrder: 1,
+        })
+        .sort({ sortOrder: 1, publishedAt: -1 })
+        .limit(12)
+        .toArray(),
+      journalCol
+        .find({})
+        .project({ slug: 1, title: 1, excerpt: 1, coverImage: 1, readingTimeMinutes: 1, publishedAt: 1, category: 1 })
+        .sort({ publishedAt: -1 })
+        .limit(3)
+        .toArray(),
       mediaCol
         .find({
           $or: [
             { isHomepageVisible: true },
             { isFeatured: true, visibility: "website" },
           ],
+        })
+        .project({
+          driveFileId: 1,
+          fileName: 1,
+          title: 1,
+          caption: 1,
+          description: 1,
+          alt: 1,
+          category: 1,
+          mediaType: 1,
+          mimeType: 1,
+          driveUrl: 1,
+          thumbnailUrl: 1,
+          isHomepageVisible: 1,
+          isFeatured: 1,
+          visibility: 1,
+          homepageOrder: 1,
+          sortOrder: 1,
+          projectId: 1,
+          projectTitle: 1,
+          tags: 1,
+          size: 1,
+          createdAt: 1,
         })
         .sort({ homepageOrder: 1, sortOrder: 1, createdAt: -1 })
         .limit(24)
@@ -175,7 +226,7 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
     // Preload skipped on serverless API response path to avoid background Drive bandwidth contention
 
     // Map and normalize case studies for public home
-    let featuredProjects = caseStudiesDocs.map((p) => ({
+    let featuredProjects = caseStudiesDocs.map((p: any) => ({
       ...p,
       id: String(p._id),
       _id: String(p._id),
@@ -192,7 +243,7 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
       settingsMap.featuredProjectSlugs.forEach((slug: string, idx: number) => {
         orderMap.set(slug, idx);
       });
-      featuredProjects.sort((a, b) => {
+      featuredProjects.sort((a: any, b: any) => {
         const orderA = orderMap.has(a.slug) ? (orderMap.get(a.slug) as number) : 999;
         const orderB = orderMap.has(b.slug) ? (orderMap.get(b.slug) as number) : 999;
         return orderA - orderB;
@@ -274,20 +325,31 @@ export async function getHomeData(req: Request, res: Response, next: NextFunctio
       spotlightProjectSlug: settingsMap.spotlightProjectSlug || "altamount-penthouse",
       spotlightPhoto: unwrapStr(settingsMap.spotlightPhoto, ""),
       architecturalFilms: Array.isArray(settingsMap.architecturalFilms) && settingsMap.architecturalFilms.length > 0 ? settingsMap.architecturalFilms : undefined,
-      heroSlides: Array.isArray(settingsMap.heroSlides) && settingsMap.heroSlides.length > 0 ? settingsMap.heroSlides : undefined,
+      heroSlides: Array.isArray(settingsMap.heroSlides) && settingsMap.heroSlides.length > 0
+        ? settingsMap.heroSlides.map((s: any) => {
+            const expNum = Math.max(15, new Date().getFullYear() - 2011);
+            if (s && typeof s.titleLine1 === "string") {
+              return {
+                ...s,
+                titleLine1: s.titleLine1.replace(/Over\s+(12|15)\s+years\s+of/gi, `Over ${expNum} years of`),
+              };
+            }
+            return s;
+          })
+        : undefined,
       offerings: Array.isArray(settingsMap.offerings) && settingsMap.offerings.length > 0 ? settingsMap.offerings : undefined,
       designIdeas: settingsMap.designIdeas || undefined,
       deliveredHomes: Array.isArray(settingsMap.deliveredHomes) && settingsMap.deliveredHomes.length > 0 ? settingsMap.deliveredHomes : undefined,
       guarantees: Array.isArray(settingsMap.guarantees) && settingsMap.guarantees.length > 0
         ? settingsMap.guarantees.map((g: any) => {
             const expYears = `${Math.max(15, new Date().getFullYear() - 2011)}+`;
-            if (g && typeof g.title === "string" && /12\+\s*Years/i.test(g.title)) {
+            if (g && typeof g.title === "string" && /(12|15)\+\s*Years/i.test(g.title)) {
               return {
                 ...g,
-                title: g.title.replace(/12\+/gi, expYears),
+                title: g.title.replace(/(12|15)\+/gi, expYears),
                 description:
                   typeof g.description === "string" && /Over a decade/i.test(g.description)
-                    ? "Crafting bespoke residential, penthouse, and commercial interiors since 2011 with Principal-led architectural rigor."
+                    ? "Designing residential, penthouse, and commercial interiors since 2011 with Principal-led oversight."
                     : g.description,
               };
             }
@@ -443,7 +505,11 @@ export async function getCaseStudy(req: Request, res: Response, next: NextFuncti
       return sendError(res, "Case study not found.", 404, "NOT_FOUND");
     }
 
-    const allStudies = await caseStudiesCol.find({}).sort({ publishedAt: -1 }).toArray();
+    const allStudies = await caseStudiesCol
+      .find({})
+      .project({ slug: 1, title: 1, subtitle: 1, location: 1, year: 1, heroImage: 1, summary: 1, spaceType: 1, areaSqft: 1, publishedAt: 1 })
+      .sort({ publishedAt: -1 })
+      .toArray();
     const currentIndex = allStudies.findIndex((s) => s.slug === slug);
     const prev = currentIndex > 0 ? allStudies[currentIndex - 1] : allStudies[allStudies.length - 1];
     const nextStudy = currentIndex < allStudies.length - 1 ? allStudies[currentIndex + 1] : allStudies[0];

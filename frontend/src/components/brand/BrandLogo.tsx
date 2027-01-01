@@ -141,7 +141,7 @@ export function BrandLogo({
         <div className="inline-flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap leading-none select-none">
           <span
             className={cn(
-              "font-display font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors",
+              "font-architect font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors",
               currentSize.text,
               primaryTextClass
             )}
@@ -154,7 +154,7 @@ export function BrandLogo({
           {showTagline && (
             <span
               className={cn(
-                "font-display font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors",
+                "font-architect font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors",
                 currentSize.text,
                 taglineTextClass
               )}
@@ -177,7 +177,7 @@ export function BrandLogo({
       <div className="inline-flex items-baseline gap-1.5 sm:gap-2 whitespace-nowrap leading-none select-none">
         <span
           className={cn(
-            "font-display font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap",
+            "font-architect font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap",
             currentSize.text,
             primaryTextClass
           )}
@@ -190,7 +190,7 @@ export function BrandLogo({
         {showTagline && (
           <span
             className={cn(
-              "font-display font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap",
+              "font-architect font-bold tracking-[0.12em] uppercase transition-colors whitespace-nowrap",
               currentSize.text,
               taglineTextClass
             )}

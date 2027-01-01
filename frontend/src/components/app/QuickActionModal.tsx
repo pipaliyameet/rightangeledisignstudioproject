@@ -173,7 +173,7 @@ export function QuickActionModal({
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
             <p className="eyebrow">Studio Command</p>
-            <h2 className="mt-1 font-display text-xl leading-tight text-foreground">
+            <h2 className="mt-1 font-sans font-semibold text-xl leading-tight text-foreground">
               {getTitle()}
             </h2>
           </div>

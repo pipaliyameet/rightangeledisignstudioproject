@@ -390,7 +390,7 @@ function ServicesControlPage() {
             Active Disciplines
           </p>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            <span className="font-sans text-2xl font-bold text-foreground sm:text-3xl">
               {stats.published}
             </span>
             <span className="text-xs text-emerald-600 font-medium">Live on Site</span>
@@ -402,7 +402,7 @@ function ServicesControlPage() {
             Total Services
           </p>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            <span className="font-sans text-2xl font-bold text-foreground sm:text-3xl">
               {stats.total}
             </span>
             <span className="text-xs text-muted-foreground">Configured</span>
@@ -414,7 +414,7 @@ function ServicesControlPage() {
             Deliverables Tracked
           </p>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            <span className="font-sans text-2xl font-bold text-foreground sm:text-3xl">
               {stats.totalDeliverables}
             </span>
             <span className="text-xs text-muted-foreground">Specifications</span>
@@ -426,7 +426,7 @@ function ServicesControlPage() {
             Drive Imagery
           </p>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-2xl font-bold text-accent sm:text-3xl">
+            <span className="font-sans text-2xl font-bold text-accent sm:text-3xl">
               {stats.withDriveImage}
             </span>
             <span className="text-xs text-muted-foreground">Drive Photos</span>
@@ -552,7 +552,7 @@ function ServicesControlPage() {
               {/* Service Details Card Body */}
               <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                 <div>
-                  <h3 className="font-display text-xl font-medium text-foreground tracking-tight leading-snug">
+                  <h3 className="font-sans text-xl font-medium text-foreground tracking-tight leading-snug">
                     {service.title}
                   </h3>
                   <p className="mt-2 text-xs text-muted-foreground line-clamp-2 leading-relaxed">
@@ -671,7 +671,7 @@ function ServicesControlPage() {
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className="font-display text-base font-semibold text-foreground truncate">
+                    <h4 className="font-sans text-base font-semibold text-foreground truncate">
                       {service.title}
                     </h4>
                     {service.published ? (
@@ -736,7 +736,7 @@ function ServicesControlPage() {
                 <p className="text-[11px] font-mono uppercase tracking-wider text-accent font-medium">
                   {editingService ? "Update Discipline" : "New Studio Offering"}
                 </p>
-                <h3 className="text-xl font-display font-medium text-foreground">
+                <h3 className="text-xl font-sans font-medium text-foreground">
                   {editingService ? `Edit Service: ${editingService.title}` : "Add Architectural Service"}
                 </h3>
               </div>
@@ -1019,7 +1019,7 @@ function ServicesControlPage() {
           <div className="relative w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-destructive">
               <Trash2 className="size-6" />
-              <h3 className="font-display text-lg font-medium text-foreground">
+              <h3 className="font-sans text-lg font-medium text-foreground">
                 Delete Service Discipline?
               </h3>
             </div>
@@ -1064,7 +1064,7 @@ function ServicesControlPage() {
           <div className="w-full max-w-xl rounded-xl border border-border bg-card p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <h3 className="font-display text-lg font-light text-foreground">
+                <h3 className="font-sans text-lg font-light text-foreground">
                   Services Page Headings & Commitment
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">

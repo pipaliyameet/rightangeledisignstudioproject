@@ -1157,6 +1157,9 @@ async function ensureDatabaseIndexes(db: Db): Promise<void> {
       db.collection("notifications").createIndex({ userId: 1, read: 1, createdAt: -1 }),
       db.collection("activityLogs").createIndex({ createdAt: -1 }),
       db.collection("journalPosts").createIndex({ slug: 1 }, { unique: true, sparse: true }),
+      db.collection("caseStudies").createIndex({ slug: 1 }, { unique: true, sparse: true }),
+      db.collection("caseStudies").createIndex({ sortOrder: 1, publishedAt: -1 }),
+      db.collection("siteSettings").createIndex({ key: 1 }, { unique: true }),
       db.collection("services").createIndex({ published: 1, sortOrder: 1 }),
     ]);
   } catch (err) {

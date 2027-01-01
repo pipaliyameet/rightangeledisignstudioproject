@@ -14,6 +14,14 @@ interface ArchitecturalFilmsSectionProps {
   onEditHeader?: () => void;
 }
 
+function getCleanFilmTitle(title?: string): string {
+  const raw = (title || "").trim();
+  if (!raw || /^(VID|IMG|DSC|MOV|WA|PXL|SCREEN)[\s_-]*\d+/i.test(raw)) {
+    return "Contemporary Living & Dining Walkthrough";
+  }
+  return raw;
+}
+
 function getOptimizedPosterUrl(url?: string): string | undefined {
   if (!url) return undefined;
   if (url.includes("lh3.googleusercontent.com/d/") && !url.includes("=")) {
@@ -192,28 +200,22 @@ export function ArchitecturalFilmsSection({
   };
 
   return (
-    <section ref={sectionRef} className="border-t border-border bg-background text-foreground py-8 sm:py-10 relative overflow-hidden">
+    <section ref={sectionRef} className="border-t border-border bg-background text-foreground py-10 sm:py-14 relative overflow-hidden">
       <div className="mx-auto max-w-[1720px] px-5 sm:px-8 lg:px-12 xl:px-16 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-border">
-          <div>
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-accent font-mono font-medium">
-              <Film className="size-3.5 text-accent" />
-              <span>LIVE SITE DISPATCH</span>
-            </div>
-            <h2 className="mt-1.5 text-2xl sm:text-4xl font-display font-light text-foreground tracking-tight">
-              Spatial Walkthrough & Motion Study
-            </h2>
+        <div className="mb-5 sm:mb-6">
+          <div className="flex items-center gap-2 eyebrow">
+            <Film className="size-3.5 text-accent" />
+            <span>LIVE SITE DISPATCH</span>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-md font-light leading-relaxed">
-              Continuous live documentation of crafted spaces. Filmed in natural vertical orientation to showcase vertical volume, double-height joinery, and material flow.
-            </p>
-          </div>
+          <h2 className="mt-1 section-h2 font-medium text-foreground">
+            Explore Our Spaces
+          </h2>
         </div>
 
-        {/* Vertical Rectangle Video Showcase Layout - Centered horizontally and vertically for all screens */}
-        <div className="mt-6 sm:mt-8 mx-auto max-w-5xl lg:max-w-6xl w-full flex flex-col md:flex-row items-center justify-center gap-6 lg:gap-10 xl:gap-14">
+        {/* Structured Showcase Card */}
+        <div className="rounded-2xl border border-border bg-surface-elevated p-5 sm:p-8 lg:p-10 shadow-xs">
+          <div className="mx-auto max-w-5xl w-full flex flex-col md:flex-row items-center justify-center gap-8 lg:gap-12">
           {/* Left: Vertical Rectangular Cinema Frame (Clean cinematic loop, zero controls, default mute) */}
           <div className="w-full md:w-auto shrink-0 flex justify-center">
             <div
@@ -321,15 +323,15 @@ export function ArchitecturalFilmsSection({
           </div>
 
           {/* Right: Architectural Narrative & Craft Specifications */}
-          <div className="flex-1 min-w-0 max-w-xl lg:max-w-2xl flex flex-col justify-center space-y-4 lg:space-y-5">
-            <div className="space-y-3 sm:space-y-4">
+          <div className="flex-1 min-w-0 flex flex-col justify-center space-y-5">
+            <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-accent uppercase tracking-widest">
-                    ARCHITECTURAL MOTION STUDY
+                  <span className="inline-flex items-center gap-1.5 eyebrow">
+                    ARCHITECTURAL FILM
                   </span>
-                  <span className="text-muted-foreground/60 text-xs">·</span>
-                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-mono">
+                  <span className="text-text-secondary text-xs">·</span>
+                  <span className="text-xs uppercase tracking-wider text-text-secondary font-architect font-semibold">
                     {currentFilm.category}
                   </span>
                 </div>
@@ -346,51 +348,62 @@ export function ArchitecturalFilmsSection({
                 )}
               </div>
 
-              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-light text-foreground leading-tight">
-                {currentFilm.title}
+              <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-medium text-foreground leading-tight tracking-tight">
+                {getCleanFilmTitle(currentFilm.title)}
               </h3>
-              <p className="text-xs sm:text-sm lg:text-base text-muted-foreground font-light leading-relaxed max-w-2xl">
+              <p className="font-sans text-sm sm:text-base text-text-secondary leading-relaxed">
                 {currentFilm.description}
               </p>
             </div>
 
             {/* Architectural Highlights Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 max-w-2xl">
-              <div className="p-3.5 rounded-lg border border-border bg-card/40 space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">Location & Context</span>
-                <p className="font-medium text-foreground text-xs sm:text-sm">{currentFilm.location}</p>
-                <p className="text-[11px] text-muted-foreground font-light leading-snug">Daylight orientation & spatial volume alignment.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <div className="p-4 rounded-xl border border-border bg-surface space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-accent-hover font-architect font-semibold">
+                  Location & Context
+                </span>
+                <p className="font-sans font-semibold text-foreground text-sm">
+                  {currentFilm.location || "Jetpur & Rajkot, Gujarat"}
+                </p>
+                <p className="text-xs text-text-secondary leading-snug">
+                  Daylight orientation and spatial proportion.
+                </p>
               </div>
-              <div className="p-3.5 rounded-lg border border-border bg-card/40 space-y-1">
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-mono">Discipline Scope</span>
-                <p className="font-medium text-foreground text-xs sm:text-sm">{currentFilm.category}</p>
-                <p className="text-[11px] text-muted-foreground font-light leading-snug">Bespoke joinery, lighting & turnkey execution.</p>
+              <div className="p-4 rounded-xl border border-border bg-surface space-y-1">
+                <span className="text-[11px] uppercase tracking-wider text-accent-hover font-architect font-semibold">
+                  Scope
+                </span>
+                <p className="font-sans font-semibold text-foreground text-sm">
+                  {currentFilm.category}
+                </p>
+                <p className="text-xs text-text-secondary leading-snug">
+                  Custom joinery, lighting, and turnkey execution.
+                </p>
               </div>
             </div>
 
             {/* Quick Actions & Links */}
-            <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <a
-                  href="https://www.instagram.com/right_angle_interior_design/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded border border-border bg-card/70 px-3.5 py-2 text-xs uppercase tracking-[0.14em] text-foreground font-medium hover:border-accent hover:text-accent transition-colors min-h-[38px]"
-                >
-                  <span>Watch on Instagram</span>
-                  <ExternalLink className="size-3 text-accent" />
-                </a>
+            <div className="pt-4 border-t border-divider flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.instagram.com/right_angle_interior_design/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-4 py-2.5 text-xs uppercase tracking-[0.1em] text-foreground font-semibold hover:border-accent hover:text-accent transition-colors min-h-[40px]"
+              >
+                <span>Watch on Instagram</span>
+                <ExternalLink className="size-3.5 text-accent" />
+              </a>
 
-                <a
-                  href={`https://wa.me/${whatsappNumber}?text=Hello%20Right%20Angle%20Design%20Studio%2C%20I%20am%20interested%20in%20discussing%20an%20interior%20architecture%20project.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded bg-foreground px-3.5 py-2 text-xs uppercase tracking-[0.14em] text-background font-medium hover:bg-accent hover:text-accent-foreground transition-colors min-h-[38px]"
-                >
-                  <span>Enquire on WhatsApp</span>
-                </a>
-              </div>
+              <a
+                href={`https://wa.me/${whatsappNumber}?text=Hello%20Right%20Angle%20Design%20Studio%2C%20I%20am%20interested%20in%20discussing%20an%20interior%20architecture%20project.`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2.5 text-xs uppercase tracking-[0.1em] text-primary-foreground font-semibold hover:bg-accent hover:text-accent-foreground transition-colors min-h-[40px]"
+              >
+                <span>Enquire on WhatsApp</span>
+              </a>
             </div>
+          </div>
           </div>
         </div>
       </div>

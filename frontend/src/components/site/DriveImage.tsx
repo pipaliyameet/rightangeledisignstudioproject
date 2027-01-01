@@ -230,7 +230,7 @@ export function DriveImage({
       if (status === "loading") {
         handleError();
       }
-    }, 7000);
+    }, 5500);
 
     return () => clearTimeout(hangTimer);
   }, [status, activeSrc, handleError]);
@@ -290,7 +290,7 @@ export function DriveImage({
           sizes={activeSrcSet ? resolvedSizes : props.sizes}
           alt={alt || "Architectural Interior"}
           referrerPolicy="no-referrer"
-          decoding={priority ? "sync" : "async"}
+          decoding="async"
           loading={priority || eager ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           draggable={false}

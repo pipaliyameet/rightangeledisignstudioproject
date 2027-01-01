@@ -170,11 +170,11 @@ function ClientProfilePage() {
                     )}
                   </div>
 
-                  <h1 className="text-lg sm:text-2xl lg:text-3xl font-display font-light text-foreground truncate sm:text-wrap leading-snug">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-display font-medium text-foreground truncate sm:text-wrap leading-snug">
                     Welcome back, {userFullName}
                   </h1>
 
-                  <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 font-mono min-w-0">
+                  <p className="text-xs sm:text-sm text-text-secondary flex items-center gap-1.5 font-sans min-w-0">
                     <Mail className="size-3.5 text-accent shrink-0" />
                     <span className="truncate">{userEmail}</span>
                   </p>
@@ -207,8 +207,8 @@ function ClientProfilePage() {
             {/* Quick Metrics Bar */}
             <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-divider flex flex-wrap items-center gap-3 text-xs">
               <div className="inline-flex items-center gap-3 px-3.5 py-2 rounded-lg bg-surface-secondary/70 border border-border">
-                <span className="text-text-muted text-[11px]">Saved Inspirations</span>
-                <span className="font-display text-base font-semibold text-foreground leading-none">{count}</span>
+                <span className="text-text-muted text-xs font-sans">Saved Inspirations</span>
+                <span className="font-sans text-base font-bold text-foreground leading-none">{count}</span>
               </div>
               <a
                 href={telHref}
@@ -228,12 +228,12 @@ function ClientProfilePage() {
             
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-border/80">
               <div>
-                <h2 className="text-lg sm:text-2xl font-display font-light text-foreground flex items-center gap-2">
+                <h2 className="text-xl sm:text-2xl font-display font-medium text-foreground flex items-center gap-2">
                   <Heart className="size-4 sm:size-5 fill-red-500 text-red-500 shrink-0" />
                   <span>My Saved Architectural Inspirations</span>
                 </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Your curated collection of high-resolution design photographs, materials, and spatial compositions.
+                <p className="mt-0.5 font-sans text-xs sm:text-sm text-text-secondary">
+                  Your saved collection of interior photographs, material palettes, and room ideas.
                 </p>
               </div>
 

@@ -475,7 +475,7 @@ function InquiriesManagementPage() {
                 <span>•</span>
                 <span>{selectedInquiry && formatTimeAgo(selectedInquiry.createdAt)}</span>
               </div>
-              <DialogTitle className="text-xl font-display font-semibold text-foreground">
+              <DialogTitle className="text-xl font-sans font-semibold text-foreground">
                 {selectedInquiry?.name}
               </DialogTitle>
               <DialogDescription className="text-xs text-muted-foreground">
