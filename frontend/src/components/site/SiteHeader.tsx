@@ -390,21 +390,11 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       </div>
 
       {/* =======================================================================
-          MOBILE HEADER ROW (Menu + Logo | Theme + Heart + User)
+          MOBILE HEADER ROW (Logo | Heart + User — Navigation handled by BottomMobileNav)
           ======================================================================= */}
-      <div className="flex lg:hidden h-[54px] w-full items-center justify-between gap-1.5 px-2.5 sm:px-4">
-        {/* Left: Menu Button + Brand Logo */}
-        <div className="flex items-center gap-1.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={open}
-            className="flex size-10 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-surface-secondary hover:text-accent transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
-
+      <div className="flex lg:hidden h-[54px] w-full items-center justify-between gap-2 px-3 sm:px-4">
+        {/* Left: Brand Logo */}
+        <div className="flex items-center min-w-0">
           <Link
             to="/"
             aria-label="Right Angle Design Studio — Home"
